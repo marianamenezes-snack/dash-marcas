@@ -1,0 +1,341 @@
+# CLAUDE.md — Painel de Marcas · Snack (versão Vercel)
+
+> Instruções para o Claude Code reproduzir o **Painel de Marcas** da Snack como um site na **Vercel**,
+> lendo as 9 bases do Google Planilhas ao vivo. Escrito em 01/12/2026 a partir do projeto feito no Claude.
+> **Decisão da usuária em 01/12/2026: o site fica aberto, sem senha.** Não recolocar senha sem ela pedir.
+> Os dados continuam confidenciais: nada de dados das marcas dentro do HTML, do JS ou do repositório.
+
+---
+
+## 0. Como trabalhar comigo (preferências do usuário — seguir sempre)
+
+- Responder sempre em **português**.
+- Os dados são confidenciais: nada de dados das marcas dentro do HTML, do JS ou do repositório. O site em si é aberto, sem senha (decisão da usuária, 01/12/2026).
+- Quando mudar um arquivo, entregar o **arquivo completo**, nunca trechos. O usuário cola o código inteiro e já teve erro com colagem parcial.
+- **Tokens e credenciais nunca vão para o código nem para o chat.** Ficam em variáveis de ambiente da Vercel (e em `.env.local`, que está no `.gitignore`).
+  - Apify: no código, só o placeholder `CODIGOAPIFYAQUI`, que o usuário troca.
+  - Meta: `META_TOKEN` nas Propriedades do script (Apps Script).
+- Sempre **conferir se os arquivos foram realmente criados/enviados** antes de dizer que terminou.
+- Antes de qualquer deploy, rodar os testes da seção 9 e mostrar o resultado.
+
+---
+
+## 1. O que é o projeto
+
+A Snack é uma agência de conteúdo. O painel reúne as métricas de conteúdo das marcas ativas. Cada marca tem a sua base no Google Planilhas.
+
+O painel mostra:
+- realizado × metas (do mês e do período/campanha) e o *pacing*;
+- top 5 conteúdos e médias de cada marca;
+- qualidade dos dados (alertas).
+
+Ao lado do painel, cada base tem scripts no **Apps Script** que preenchem os números automaticamente (YouTube pela API oficial; TikTok pelo Apify). Esses scripts **não** fazem parte deste repositório (ver seção 10).
+
+### Histórico (para entender as decisões)
+1. Primeiro o painel era um **HTML local** gerado por `consolidar_bases.py` (Python + openpyxl, lendo .xlsx baixados).
+2. Depois virou um **artefato do Claude** que lia as planilhas ao vivo pelo conector do Google Sheets e guardava um "retrato" dos números para convidados. Limitações: só lê com a conta de quem está vendo, não aceita link público com conectores e o retrato só atualizava quando a dona abria a página.
+3. **Agora (este repositório):** site na Vercel com uma função de servidor que lê as planilhas com uma **conta de serviço do Google**, protegido por senha.
+
+Arquivos de referência que acompanham este CLAUDE.md (colocar em `referencia/`, **não publicar**):
+- `referencia/painel_template.html` — visual aprovado (do pacote original, com o placeholder `/*DATA*/null`).
+- `referencia/painel_artefato_atual.html` — a última versão publicada no Claude (visual + leitura ao vivo + consolidação em JS). **É a fonte mais atualizada da lógica.**
+- `referencia/consolidacao_referencia.js` — só o trecho de leitura/consolidação da versão do Claude, separado para facilitar o porte.
+- `referencia/consolidar_bases.py` — a especificação original em Python.
+
+---
+
+## 2. Arquitetura na Vercel
+
+```
+painel-de-marcas/
+├─ public/
+│  └─ index.html          ← visual aprovado; busca /api/dados ao carregar
+├─ api/
+│  └─ dados.js            ← função Node: lê as 9 planilhas, consolida e devolve JSON
+├─ lib/
+│  ├─ google.js           ← autenticação da conta de serviço (Sheets + Drive, só leitura)
+│  ├─ config.js           ← BASES, CONFIG de metas fixas, nomes, siglas, cores
+│  └─ consolidar.js       ← SPECS de cada marca (porte da seção 5)
+├─ scripts/
+│  └─ conferir.js         ← npm run conferir: totais ao vivo para comparar com a seção 9
+├─ test/
+│  ├─ planilhas-falsas.js ← planilhas falsas com os cabeçalhos reais
+│  ├─ consolidar.test.js  ← testes com planilhas falsas (seção 9)
+│  └─ api.test.js         ← API sem credenciais não quebra
+├─ package.json
+├─ vercel.json            ← opcional (região gru1, duração máxima da função)
+├─ .env.example
+└─ .gitignore             ← .env*, node_modules, referencia/ com dados
+```
+
+- **Sem framework.** Página estática + Vercel Functions (Node).
+- Dependência única: `google-auth-library` + `fetch` (REST do Sheets e do Drive).
+- Região sugerida: `gru1` (São Paulo).
+
+### 2.1 Autenticação no Google (conta de serviço)
+1. No Google Cloud, criar um projeto, ativar **Google Sheets API** e **Google Drive API**.
+2. Criar uma **conta de serviço** e gerar uma chave JSON.
+3. **Compartilhar as 9 planilhas com o e-mail da conta de serviço como Leitor.** As planilhas ficam num Drive compartilhado da Snack; também dá para adicionar a conta de serviço ao Drive compartilhado como Leitor.
+4. Na Vercel, criar a variável `GOOGLE_SERVICE_ACCOUNT_JSON` com o conteúdo do JSON (ou `GOOGLE_CLIENT_EMAIL` + `GOOGLE_PRIVATE_KEY`, trocando `\n` na chave).
+5. Escopos: `https://www.googleapis.com/auth/spreadsheets.readonly` e `https://www.googleapis.com/auth/drive.metadata.readonly`.
+
+### 2.2 Acesso
+- **Site aberto, sem senha** (decisão da usuária em 01/12/2026). Quem tiver o link vê os números.
+  Se um dia quiser senha de volta: Basic Auth num `middleware.js` na raiz (com `PAINEL_USUARIO`/`PAINEL_SENHA`) ou Vercel Deployment Protection.
+- Cabeçalhos (em `vercel.json`): `X-Robots-Tag: noindex`, `Cache-Control: private, no-store`, CSP só com o próprio site.
+- O "Atualizar dados" relê no máximo 1 vez por minuto, para ninguém esgotar a cota do Google.
+
+### 2.3 Cache e atualização
+- `/api/dados` responde com `Cache-Control: private, max-age=0` e mantém um cache em memória/KV de **10 minutos** (a função não deve bater no Google a cada visita).
+- `/api/dados?atualizar=1` (botão "Atualizar dados") ignora o cache, com limite de 1 vez por minuto.
+- O JSON inclui `lidoEm` (ISO) para o carimbo "Lido das planilhas em dd/mm hh:mm".
+
+### 2.4 Variáveis de ambiente (`.env.example`)
+```
+GOOGLE_SERVICE_ACCOUNT_JSON=
+```
+
+---
+
+## 3. Marcas, bases e metas
+
+Fonte: doc "Marcas Ativas" no Drive (`151lZ-sVF_pzyWG3UAXJ8VzBjuiSF3vW-LaZ7lJ_PhDY`); o usuário mantém links e metas atualizados ali.
+URL de cada base: `https://docs.google.com/spreadsheets/d/<ID>/edit` (com `?gid=<gid>#gid=<gid>` quando houver).
+
+| id | Marca | País / redes | ID da planilha | gid | Moeda |
+|---|---|---|---|---|---|
+| shark | Shark Tank | BR · YouTube | `1dcnS3eHOe0hCrxhKGPEYmVFBg-GiSAMBOGghDsLtIwI` | 1625119055 | BRL |
+| fula | Fula | PT · TikTok | `18fH-pT0kDatX2kOcnLEGkxx6g_7O67loIY41zZ0sn50` | — | EUR |
+| os | Oliveira da Serra | PT · TikTok | `1xWqKhfmzqC505du4j-wH2RNVW-rHsfZ20Qxy71sBmI4` | 13705809 | EUR |
+| bic | BIC · PodBrilhar | BR · YouTube, Instagram, TikTok | `16JNgEYbDBhEIHHhMSeTjEsHPuiL_3qxlntKUgPppig8` | 408885447 | BRL |
+| ctt | Banco CTT | PT · TikTok | `1IOXf45Tud2UE3_nGnAjEmRI-tvqlMSPghhvZ9kOFhNI` | — | EUR |
+| freeport | Freeport | PT · Instagram | `14Y858LqfAxYwK570r_nvUVqb6K_EA4LNilwLx-TtEe8` | — | EUR |
+| brit | Britânia | BR · YouTube | `1q-6nW81ja03hhOT-gtSJi7_YIYZZRYoEzP1ffl8gXVs` | — | BRL |
+| est | Estácio | BR · YouTube | `171A_zrif3E5lHwCWtFtp5WyC8Xo1D_lLpsxT-0NTX1o` | — | BRL |
+| gua | Guaraná Antarctica | BR · Instagram, TikTok, YouTube, X, Facebook | `1wKJ4PYHURelb8eXni72q0qsvsR2CIucWeXVq5B0otVY` | 452832601 | BRL |
+
+Ordem de exibição = ordem da tabela. Siglas: SH, FU, OS, BI, CT, FP, BR, ES, GU.
+
+**Cores por cliente:** shark `#c66d8c` · fula `#d39237` · os `#5f9a7d` · bic `#6a82c6` · ctt `#c4574e` · freeport `#9581c4` · brit `#3f9aa6` · est `#557fb3` · gua `#3a8457`.
+
+### 3.1 Metas
+| Marca | Metas | Período | De onde vem |
+|---|---|---|---|
+| Shark Tank | 55M **impressões**, só episódios **lineares** (Formato = "Shark Tank Linear"), publicados desde 01/09/26. **Impressões = "Impressões Miniatura" (col. I) + "Impressões Anúncios" (col. J)** (mudança de 30/11/26). Mídia junta, sem divisão orgânica | 01/09/26 → 30/11/26 | Meta: aba `META | …`, linha "Impressions VODs" (col. F = meta, col. G = atingido do time). Padrão 55e6 se não achar. Atingido: **somado da base** |
+| Fula | Período: 9.230.769 views · 50.824 interações. Mensais: views 1.538.462/mês; interações 3.826/mês, e 8.471/mês ("Nova Projeção") a partir de out/26 | 01/08/26 → 31/03/27 | Mensais lidas da aba `meta | atualizado dia …`; período no CONFIG. Investimento mensal € 1.440 |
+| Oliveira da Serra | Período: 6.923.077 views · 30.857 eng. Mensais: 1.153.846 / 2.870, e 5.143 ("Nova Projeção") a partir de nov/26 | 01/09/26 → 31/03/27 | Idem. Investimento mensal € 1.080 |
+| BIC | Mensais por plataforma (Todas/YouTube/Instagram/TikTok) × (views totais, orgânicas, pagas) × mai–dez/26 | mai–dez/26 | Aba `META` |
+| Banco CTT | Mensais de superação: 1.227.400 views · 3.760 eng. · 296 seguidores · taxa 0,3% (jan/26–jan/27). Período (superação): 13,5M views · 41.300 eng. · 3.200 seg., com "meta base" ao lado | 01/01/26 → 31/01/27 | Mensais no CONFIG. Período: aba `Meta Banco CTT` (Meta Projeto / **Atingido do time**) |
+| Freeport | Sem meta | — | — |
+| Britânia | 6 KPIs: view total 37,2M · eng. total 272,2 mil · inscritos 14,2 mil · view VOD 5,1M · view orgânico 370 mil · eng. orgânico 12,2 mil | 01/01/26 → 31/01/27 | Aba `Metas | Britânia` (**Atingido do time**) |
+| Estácio | Só orgânicas: 165.840 views · 4.992 interações | 01/05/26 → 30/04/27 | Aba `Meta | Estácio` (**Atingido do time**) |
+| Guaraná | Metas por campanha, fora da base → "sem meta" | — | — |
+
+- O "Atingido" de Britânia, Estácio e Banco CTT é o valor registrado pelo time na aba de meta (números do canal/perfil inteiro), não a soma da base.
+- Fula, Oliveira da Serra e Shark Tank têm o atingido somado direto da base.
+
+### 3.2 Bloco CONFIG (em `lib/config.js`, fácil de editar)
+```js
+export const CONFIG = {
+  ctt_mensal: { views: 1227400, eng: 3760, seg: 296, taxa: 0.003 },
+  ctt_meses: ['2026-01', … , '2026-12', '2027-01'],
+  ctt_periodo: { ini: '2026-01-01', fim: '2027-01-31' },
+  fula: { ini: '2026-08-01', fim: '2027-03-31', meta_views: 9230769, meta_eng: 50824, invest_mes: 1440, nova_desde: '2026-10',
+          meses: ['2026-08', … ,'2027-03'] },
+  os:   { ini: '2026-09-01', fim: '2027-03-31', meta_views: 6923077, meta_eng: 30857, invest_mes: 1080, nova_desde: '2026-11',
+          meses: ['2026-09', … ,'2027-03'] },
+  shark: { ini: '2026-09-01', fim: '2026-11-30', meta_padrao: 55e6, formato_linear: 'Shark Tank Linear' },
+  brit_periodo: { ini: '2026-01-01', fim: '2027-01-31' },
+  est_periodo:  { ini: '2026-05-01', fim: '2027-04-30' },
+  alerta_base_parada_dias: 20,
+  alerta_sem_link_desde: '2026-10-01',
+};
+```
+
+---
+
+## 4. Regras de cálculo (não mudar sem o usuário pedir)
+
+**"Hoje"** = data atual no fuso `America/Sao_Paulo`. Linhas com data futura não entram.
+
+**Status "publicado"** = linha com views > 0. Linhas futuras ou sem números ficam "planejado" e não entram no realizado. Shark Tank: só linhas com Status = "Publicado".
+
+**Corte** de cada conta = data do último conteúdo publicado na base, **ou** a data no nome da aba de dados quando ela tiver ("dados | atualizado dia 16/11" → 16/11; aceitar também "dia 1611"). Usam o nome da aba: Fula, Oliveira da Serra, Shark Tank. Ano: o mais recente que não passe de hoje.
+
+**Pacing do mês** = realizado no mês até o corte ÷ (meta do mês × dia do corte ÷ dias do mês).
+- Taxa de engajamento (interações ÷ views) é comparada direto com a meta, sem depender do dia.
+- Comparativo: mesmo número de dias do mês anterior.
+
+**Pacing do período** = acumulado ÷ (meta × fração do período decorrida). A fração usa a data de atualização da aba de meta ("Atualizado no dia: 24 de novembro") ou o corte.
+
+**Ano ("2026 · ano todo")**:
+- Meta do ano = soma das metas mensais; esperado = soma do esperado de cada mês até o corte; taxa = média das metas mensais;
+- investimento planejado = soma só dos meses com conteúdo;
+- comparações com o período anterior ficam com traço (não há dados de 2025).
+
+**Cores de status:** verde ≥ 100% do ritmo · amarelo 85–99% · vermelho < 85% · cinza sem meta.
+**Frescor da base:** verde até 2 dias · amarelo 3–5 · vermelho > 5.
+
+**Médias da marca** — média **aritmética** (não mediana, decisão do usuário): posts; views/post; interações/post; taxa = interações ÷ views. No mês, comparar com a média dos 3 meses anteriores completos; no ano, só o ano.
+
+**Moedas** nunca são somadas entre si (R$ e €).
+
+**BIC — views de mídia:** coluna "Views Mídia"; se vazia, views totais − views orgânicas. (O Python original não lia isso e o card mostrava 0; foi corrigido.)
+
+**Alertas de qualidade:**
+- base parada há mais de 20 dias (último publicado);
+- linhas com views e sem data (BIC);
+- conteúdos publicados desde 01/10/26 sem link (listar até 4: "dd/mm título");
+- Shark: vídeos "Publicado" com data futura;
+- CTT: atingido de views da aba difere > 2% da soma da base de 2026;
+- Shark: soma das impressões lineares difere > 2% do atingido da aba META;
+- Guaraná: "sem meta registrada na base" (nível alto).
+
+---
+
+## 5. Como ler cada base
+
+Ler sempre **pelo nome do cabeçalho** (linha 1), ignorando espaços extras e sem diferenciar maiúsculas. **Nunca** por posição fixa de coluna. As abas são achadas pelo começo do nome, porque o time renomeia toda semana ("atualizado dia …").
+
+Na API do Sheets, usar `spreadsheets.get` com `includeGridData` e `fields` só com `effectiveValue` (e `hyperlink` no Shark), ou `spreadsheets.values.batchGet` com `valueRenderOption=UNFORMATTED_VALUE` e `dateTimeRenderOption=SERIAL_NUMBER`. Datas vêm como **número serial** (dias desde 30/12/1899) → converter em UTC para `AAAA-MM-DD`. Pedir só as colunas usadas, em faixas abertas (`'ABA'!A2:F`).
+
+| id | Aba de dados | Colunas (nome do cabeçalho → campo) | Abas de meta |
+|---|---|---|---|
+| bic | igual a `BASE` | Data, Plataforma, Formato Criativo→formato, Campanha→editoria, Creator Nome→creator, Titulo/Legenda→titulo, Link, Views Totais, Engajamento Total, Views Orgânicas, Engajamento Orgânico, Views Mídia, Investimento (R$) | `META` (A1:K30): linha de meses (MAIO…DEZEMBRO); blocos com rótulo TOTAL/Youtube/Instagram/TikTok na col. A, com Orgânico e Pago nas 2 linhas de baixo; ano pelo título "PROJEÇÃO VIEWS 2026" |
+| fula, os | começa com `dados |` | Data de publicação, Ano (corrige o ano da data), Tema de Vídeo (ou Legenda)→titulo, Link, Creator, Editoria, Visualizações, **1º** "Engajamento", Visualizações Orgânicas, e o engajamento orgânico é a **coluna logo depois** de Visualizações Orgânicas (há 3 colunas "Engajamento"). Plataforma fixa TikTok, formato "Vídeo". Linha 2 é de totais (sem data → ignorar) | começa com `meta | atualizado` (A1:N40; cuidado: existe "meta popup | em aprovação" na OS). Procurar na linha: célula "Awareness" e, 3 colunas depois, "views mensal" → valor 2 colunas depois; "Engajamento" + "interações mensal": 1ª ocorrência = meta antiga, 2ª = Nova Projeção |
+| ctt | igual a `Base de Dados` | Data, Plataforma, Formato da campanha (vazio→"Vídeo"), Editoria (vazio→Nome da Campanha), Nome Influenciador Principal, Legenda/Caption, Link do Post, Visualizações Totais, Engajamento Total, Investimento de mídia, Novos Seguidores | começa com `Meta Banco CTT` (A1:E14): linhas "Métrica | Meta Projeto | Atingido | %" + "Atualizado no dia: …". KPIs "(Superação)" com meta base "(Base)" |
+| freeport | igual a `Base de Dados` | Data, Plataforma, Propriedade→formato, Editoria, Nome Influenciador Principal, Legenda/Caption, Link do Post, Visualizações Totais, Engajamento Total | — |
+| brit | começa com `Base de Dados` (hoje "Base de Dados - até set") | Data, Tipo de Post→formato, Editoria, Creator, Legenda/Caption, Link do Post (vazio → `https://www.youtube.com/watch?v=<Codigo do Post>`), Visualizações Totais, Engajamento Total, Visualizações Orgânicas, Engajamento Orgânico, Novos Seguidores. Plataforma YouTube | começa com `Metas | Brit` (A1:E14); renomear "Engajamento orgânico"→"Eng. orgânico" |
+| est | começa com `Base de Dados` (hoje "Base de Dados - ATT até 31/10") | Data, Tipo de Post, Editoria, Nome Influenciador Principal, Legenda/Caption, Link do Post, Visualizações, Engajamento, Visualizações Orgânicas, Engajamento Orgânico, Inscritos. Plataforma YouTube | começa com `Meta | Est` (A1:E10); nomes: Visualizações→"Views orgânicas", Interações→"Interações org." |
+| shark | começa com `VÍDEOS` | Data de publicação, Título, Formato (também vai para editoria), Status (só "Publicado"), **Vídeo** (texto "Clique aqui" com o link no **hyperlink** da célula), Visualizações, **Impressões Miniatura + Impressões Anúncios** (aceitar o antigo "Impressões"), Engajamento, Inscritos | começa com `META` (A1:H13) |
+| gua | igual a `BASE` (cuidado: existem "BASE_STORY" e "BASE OLD") | Data (só ≥ 2026), Plataforma/Rede, Tipo de Post→formato, Nome da Campanha→editoria, Nome do Influenciador Principal (cabeçalho tem espaço no fim), Legenda/Caption, Link do Post, Visualizações Totais, Engajamento Total, Visualizações Orgânicas, Engajamento Orgânico | — |
+
+Data de alteração de cada planilha: Drive `files.get(fileId, fields=modifiedTime, supportsAllDrives=true)` → hora de São Paulo.
+
+**Contrato do JSON** (o mesmo que o template espera):
+```
+{ contas: [{ id, nome, sigla, cor, moeda, redes, tipo_meta: 'mensal'|'projeto'|'nenhuma', kpi_nome, corte, drive_mod,
+             invest_mes?, periodo, fonte, nota, base_url,
+             projeto?: { ini, fim, atualizado, kpis: [{ nome, meta, atingido, fonte: 'base'|'aba', meta_base }] } }],
+  rows:   [{ conta, data, plat, formato, editoria, creator, titulo, link, status, views, eng, vorg, eorg, vpago, invest, impr, seg }],
+  metas:  [{ conta, mes: 'AAAA-MM', plat: 'Todas'|'YouTube'|'Instagram'|'TikTok', metrica: 'views'|'eng'|'seg'|'taxa'|'vorg'|'vpago', valor }],
+  issues: [{ conta, nivel: 'alto'|'médio'|'baixo', texto }],
+  falhas: [{ id, texto }],            // bases que não puderam ser lidas
+  lidoEm: '2026-12-01T13:05:00Z' }
+```
+Títulos com até 90 caracteres (sem quebra de linha); plat 30; formato 30; editoria 40; creator 40.
+
+**Segurança no HTML:** todo texto vindo das planilhas é escapado (`& < > " '`) antes de entrar no HTML; link só se começar com `https://`. Uma base que falhar vira um card "Não foi possível ler" com o motivo, sem derrubar as outras.
+
+---
+
+## 6. O visual (aprovado — "Estilo B · Grade" com luz no hover)
+
+Manter **exatamente** o de `referencia/painel_artefato_atual.html` (CSS e funções de render). Resumo das decisões:
+
+**Identidade**
+- Nome "Painel de Marcas", símbolo da Snack: triângulo de play laranja `#f26a21`.
+- Destaque violeta `#5143d0` (claro) / `#8d82f0` (escuro).
+- Fontes Bricolage Grotesque (títulos/números) e Instrument Sans (texto), **embutidas** no arquivo, sem chamadas externas.
+- Fundo quase branco com grade quadriculada sutil; modo claro (padrão) e escuro, com botões ☾/☀ e escolha salva no navegador.
+
+**Cabeçalho**: logo, título, pílula do período, seletor rotulado **"Período"** (meses + "2026 · ano todo"), botão **"Atualizar dados"** (ícone gira enquanto lê), tema. Abaixo: carimbo "Lido das planilhas em dd/mm hh:mm · conteúdo até: …" e legenda de cores.
+
+**Cards** (3 colunas; 2 abaixo de 1100px; 1 abaixo de 640px)
+- Cantos bem arredondados, sombra suave tingida com a cor do cliente, círculo decorativo no canto.
+- **Hover:** o card sobe 4px e "acende" com luz por baixo na cor do cliente (mais clara e saturada, via `oklch(from var(--c) …)`), no claro e no escuro. Sem animação com "reduzir movimento".
+- Selo de atualização: "Conteúdo até dd/mm · há N dias" + "Planilha alterada dd/mm hh:mm".
+- Blocos numerados (01, 02) com linhas de KPI em pílulas: nome · realizado / meta · barra (preenchimento + tracinho do "esperado hoje") · pacing; placar "X de Y no ritmo".
+- **Meta do mês e do período** (Fula, Oliveira da Serra, CTT): card mostra **só a meta do mês**; período fica no pop-up.
+- **Só período** (Shark, Britânia, Estácio): card mostra o período com datas com ano, dias que faltam e % do tempo.
+- **Sem meta** (Freeport, Guaraná): views do período e interações, com variação vs mês anterior.
+- Rodapé: "N conteúdos no mês · views ▲x% vs mês ant." e "ver detalhe →".
+
+**Tudo reage ao filtro de período**: cards, tabela, pop-up, top 5 e médias.
+
+**Pop-up de cada marca** (gaveta lateral, até 760px)
+- **Sempre abre no topo.** Fecha com Esc, botão ou clique fora.
+- Barras de meta **enchem com animação** (~0,7 s, uma depois da outra); respeita "reduzir movimento".
+- Ordem: 1) Atualização (último publicado, última alteração no Drive, data da meta, nota e, por último, "Base de dados · **Ver base ↗**"); 2) Metas do mês (caixas: realizado, meta, esperado até o corte, ritmo, precisa por dia, comparação com mês anterior; CTT tem caixa de taxa de engajamento); 3) Metas do período (acumulado, projeção no fim, meta base); 4) Por plataforma (BIC); 5) Histórico mensal (barras + linha da meta; mês parcial mais claro); 6) Conteúdo (views por editoria/formato/campanha e por plataforma); 7) **Top 5** com seletor Views/Interações e filtro de plataforma; todo título com link ↗, sem link → etiqueta "sem link na base"; 8) **Médias da marca** (4 destaques + tabela por plataforma); 9) Qualidade da base.
+- A seção "Calendário do mês ainda sem resultado" foi **removida** a pedido do usuário. Não recriar.
+
+**Tabela "Pacing por conta"**: mesma regra (meta do mês quando existe; "período no detalhe").
+
+**"Qualidade dos dados e notas de leitura"**: bloco que abre e fecha, **fechado por padrão**, com seta grande em botão redondo.
+
+---
+
+## 7. Passo a passo para o Claude Code
+
+1. Criar o repositório com a estrutura da seção 2. Copiar os arquivos de referência para `referencia/`.
+2. `lib/config.js`: BASES, NOMES, SIGLAS, PAL (cores), CONFIG.
+3. `lib/google.js`: cliente autenticado (Sheets + Drive, só leitura).
+4. `lib/consolidar.js`: portar `SPECS` de `referencia/consolidacao_referencia.js` (funções `lerBase`, `addRow`, `tabMetaProjeto`, `specPT`, regras de alerta). Trocar o `pedir(...)`/conector do Claude por chamadas à API do Google. Ler as 9 bases **em paralelo**; falha numa base vai para `falhas`.
+5. `api/dados.js`: monta o JSON da seção 5 com cache de 10 min e `?atualizar=1`.
+6. `public/index.html`: a partir de `referencia/painel_artefato_atual.html`, **remover** tudo que é do Claude (`claude.use`, conector, retrato em `db`, `user`) e trocar por `fetch('/api/dados')`, com estado "Carregando…", erro com botão "Tentar de novo" e botão "Atualizar dados" → `/api/dados?atualizar=1`. Manter CSS e funções de render idênticos.
+7. ~~`middleware.js`: Basic Auth~~ — removido: o site é aberto (decisão de 01/12/2026).
+8. Testes (seção 9): `npm test`. Números ao vivo: `npm run conferir` (precisa de `.env.local`).
+9. Rodar local com `vercel dev`, conferir com o usuário, depois `vercel --prod`. Configurar as variáveis de ambiente na Vercel **antes** do deploy.
+10. Entregar ao usuário: a URL e como dar acesso a uma planilha nova (compartilhar com o e-mail da conta de serviço).
+
+### Repositório e deploy
+- Repositório privado no GitHub (`marianamenezes-snack`), branch `main`, mesmo esquema do painel-sting.
+- Commits em português. Commit e push na `main` quando a usuária pedir.
+- `referencia/` (tem dados de clientes) e `.env*` ficam fora do git; `.vercelignore` também tira `referencia/`, `test/`, `scripts/` e este arquivo do deploy.
+
+---
+
+## 8. Como adicionar ou mudar uma marca
+
+1. Adicionar em `BASES` (id, ID da planilha, gid), `NOMES`, `SIGLAS`, `PAL`.
+2. Criar a `SPEC` em `lib/consolidar.js`: aba de dados (igual/começa com), colunas pelo cabeçalho, abas de meta e a função `consolidar`.
+3. Compartilhar a planilha com a conta de serviço.
+4. Rodar os testes.
+
+---
+
+## 9. Testes e conferência
+
+- **Planilhas falsas**: montar grades com os cabeçalhos reais (seção 5) e checar que a página e a API não quebram, inclusive com base sem acesso, aba não encontrada e coluna faltando.
+- **Números de referência (dados de 27/11/26)**, que a versão do Claude reproduziu exatamente:
+  - Shark (formato antigo, só "Impressões"): impressões lineares 32.818.045 de 55.000.000.
+  - Fula, período: 8.066.800 views · 34.369 eng. (de 9.230.769 / 50.824); corte 16/11.
+  - Oliveira da Serra, período: 4.736.053 views · 16.843 eng.; corte 23/11.
+  - CTT período (aba): 12.900.000 views · 68.239 eng. · 2.800 seg.
+  - Britânia (aba): view total 24.410.568; Estácio (aba): 105.273 views orgânicas.
+  - Shark em 30/11/26 (novo formato): atingido na aba META = 42.763.171 (36.527.976 miniatura + 6.235.195 anúncios). A soma da base deve bater com isso (±2%).
+- Conferir com o usuário os números ao vivo antes do deploy de produção.
+
+---
+
+## 10. Automação das bases (Apps Script) — contexto, fora deste repositório
+
+Os scripts ficam em **Extensões → Apps Script** de cada planilha, rodam com a conta **@redesnack**, e registram cada execução nas abas ocultas `_log_youtube` / `_log_tiktok`. Serviços avançados: YouTube Data API v3 e YouTube Analytics API. Datas gravadas como número serial no fuso de São Paulo; gravação em bloco por coluna, preservando fórmulas.
+
+**Padrão do YouTube:** todo dia 6h–7h, vídeos dos últimos 60 dias (Britânia e Guaraná: 90) + linhas novas coladas pelo time; toda segunda 8h–9h, números públicos de todos os vídeos da base.
+
+| Marca | Arquivo | Como funciona | Analytics |
+|---|---|---|---|
+| BIC | `BIC_youtube_v10.txt` | Parte do canal; cria linhas copiando formato/validações; mídia × orgânico pelo Analytics | ✅ |
+| Britânia | `Britania_youtube_v3.txt` | Parte do canal; casa pelo código do vídeo (col. H) | ❌ (`USAR_ANALYTICS=false`) |
+| Estácio | `Estacio_youtube_v6.txt` | Parte da base (links na col. E) | ❌ |
+| Shark Tank | `SharkTank_youtube_v3.txt` | Só linhas com link + Status "Publicado"; lê o link escondido no "Clique aqui"; completa data/mês/ano/título | ❌ (impressões dependem do time) |
+| Guaraná | `Guarana_youtube_tiktok_v15.txt` | YouTube: canal Coisa Nossa + links colados; TikTok só pelos links da base via Apify `apidojo~tiktok-scraper` (US$ 0,0003/post), diário 14 dias + segunda até 30 dias | ❌ |
+
+Funções-padrão: `previa`, `atualizarBase`, `atualizarTudoSemanal` (Guaraná: `atualizarYouTubeSemanal`), `criarGatilhoDiario` (Guaraná: `criarGatilhos`), `testeAnalytics`.
+
+Aprendizados: nenhum scraper lista os posts próprios do @guarana no TikTok (o time cola o link; `TT_BUSCAR_PERFIL = false`). Analytics exige **Administrador na Conta de Marca** do canal ("Visualizador" do Studio devolve Forbidden).
+
+**Meta (Instagram/Facebook do Guaraná), em andamento:** Graph API v26.0 com o app do usuário; token de Página do Guaraná em `META_TOKEN`; permissões `pages_show_list`, `pages_read_engagement`, `instagram_basic`, `instagram_manage_insights`. Próximo: gerar o token marcando a Página e o Instagram do Guaraná, rodar `testeMeta` (`Guarana_meta_teste_v2.txt`) e montar a coleta no mesmo padrão (diário 60 dias + segunda com a base toda). A Meta descontinuou várias métricas de alcance/impressões em 2026: usar só o que o teste mostrar que funciona.
+
+---
+
+## 11. Pendências em aberto
+
+1. Meta/Guaraná: terminar o token, rodar `testeMeta`, montar o script de Instagram + Facebook.
+2. Acesso ao Analytics do YouTube: pedir aos clientes de Britânia, Estácio, Guaraná e Shark Tank.
+3. Fula e Oliveira da Serra: confirmar se as metas totais (feitas para 6 meses) valem para o período maior. Hoje o pacing passa bem de 100% por isso.
+4. Britânia e Guaraná: YouTube diário ainda com janela de 90 dias (o usuário pode querer 60).
+5. Shark Tank: linhas 24, 144, 145, 274 e 275 estão "Publicado" mas o YouTube não devolve esses vídeos. Revisar com o time. Confirmar se a meta de impressões continua só para "Shark Tank Linear".
+6. BIC: 4 stories publicados desde out/26 sem link na base.
+7. Metas novas do Guaraná (Guaraná Fibras, Carnaval, Copa feminina) quando existirem.

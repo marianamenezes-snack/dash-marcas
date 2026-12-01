@@ -1,0 +1,12 @@
+# credenciais e variáveis (nunca versionar)
+.env
+.env.*
+!.env.example
+*.json.key
+conta-servico*.json
+
+# referência com dados de clientes (não publicar)
+referencia/
+
+node_modules/
+.vercel/
