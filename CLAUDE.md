@@ -279,7 +279,8 @@ Manter **exatamente** o de `referencia/painel_artefato_atual.html` (CSS e funç�
 10. Entregar ao usuário: a URL e como dar acesso a uma planilha nova (compartilhar com o e-mail da conta de serviço).
 
 ### Repositório e deploy
-- Repositório privado no GitHub (`marianamenezes-snack`), branch `main`, mesmo esquema do painel-sting.
+- Repositório **público** no GitHub: `marianamenezes-snack/dash-marcas`, branch `main` (público por decisão da usuária, 01/12/2026).
+  Por ser público: a chave da conta de serviço **nunca** entra no repositório (fica só na Vercel e em `.env.local`), e nenhum dado de conteúdo das marcas vai para o código.
 - Commits em português. Commit e push na `main` quando a usuária pedir.
 - `referencia/` (tem dados de clientes) e `.env*` ficam fora do git; `.vercelignore` também tira `referencia/`, `test/`, `scripts/` e este arquivo do deploy.
 
