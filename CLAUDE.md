@@ -123,7 +123,7 @@ Ordem de exibição = ordem da tabela. Siglas: SH, FU, OS, BI, CT, FP, BR, ES, G
 |---|---|---|---|
 | Shark Tank | 55M **impressões**, só episódios **lineares** (Formato = "Shark Tank Linear"), publicados desde 01/09/26. **Impressões = "Impressões Miniatura" (col. I) + "Impressões Anúncios" (col. J)** (mudança de 30/11/26). Mídia junta, sem divisão orgânica | 01/09/26 → 30/11/26 | Meta: aba `META | …`, linha "Impressions VODs" (col. F = meta, col. G = atingido do time). Padrão 55e6 se não achar. Atingido: **somado da base** |
 | Fula | **Atualizado em 07/12/26 pela usuária:** período 14.048.780 views · 50.824 interações. Mensais: 2.341.463 views e 8.471 interações, **em todos os meses** | 01/08/26 → 31/03/27 | Tudo no CONFIG (`meta_mes_views`/`meta_mes_eng` passam na frente da aba `meta | atualizado dia …`, que estava com 1.538.462 / 3.826). Investimento mensal € 1.440 |
-| Oliveira da Serra | Período: 6.923.077 views · 30.857 eng. Mensais: 1.153.846 / 2.870, e 5.143 ("Nova Projeção") a partir de nov/26 | 01/09/26 → 31/03/27 | Idem. Investimento mensal € 1.080 |
+| Oliveira da Serra | **Atualizado em 07/12/26 pela usuária:** período 6.923.077 views · 24.923 interações. Mensais: 1.153.846 views e 4.154 interações, **em todos os meses** | 01/09/26 → 31/03/27 | Tudo no CONFIG, como na Fula (a aba tinha 2.870 / 5.143 de interações e 30.857 no período). Investimento mensal € 1.080 |
 | BIC | Mensais por plataforma (Todas/YouTube/Instagram/TikTok) × (views totais, orgânicas, pagas) × mai–dez/26 | mai–dez/26 | Aba `META` |
 | Banco CTT | Mensais de superação: 1.227.400 views · 3.760 eng. · 296 seguidores · taxa 0,3% (jan/26–jan/27). Período (superação): 13,5M views · 41.300 eng. · 3.200 seg., com "meta base" ao lado | 01/01/26 → 31/01/27 | Mensais no CONFIG. Período: aba `Meta Banco CTT` (Meta Projeto / **Atingido do time**) |
 | Freeport | Sem meta | — | — |
@@ -143,7 +143,8 @@ export const CONFIG = {
   fula: { ini: '2026-08-01', fim: '2027-03-31', meta_views: 14048780, meta_eng: 50824, meta_mes_views: 2341463, meta_mes_eng: 8471,
           invest_mes: 1440, nova_desde: '2026-10', meses: ['2026-08', … ,'2027-03'] },
   // meta_mes_* (opcional): meta mensal fixa para todos os meses; quando existe, a aba de meta é ignorada
-  os:   { ini: '2026-09-01', fim: '2027-03-31', meta_views: 6923077, meta_eng: 30857, invest_mes: 1080, nova_desde: '2026-11',
+  os:   { ini: '2026-09-01', fim: '2027-03-31', meta_views: 6923077, meta_eng: 24923, meta_mes_views: 1153846, meta_mes_eng: 4154,
+          invest_mes: 1080, nova_desde: '2026-11',
           meses: ['2026-09', … ,'2027-03'] },
   shark: { ini: '2026-09-01', fim: '2026-11-30', meta_padrao: 55e6, formato_linear: 'Shark Tank Linear' },
   brit_periodo: { ini: '2026-01-01', fim: '2027-01-31' },
@@ -336,7 +337,7 @@ Aprendizados: nenhum scraper lista os posts próprios do @guarana no TikTok (o t
 
 1. Meta/Guaraná: terminar o token, rodar `testeMeta`, montar o script de Instagram + Facebook.
 2. Acesso ao Analytics do YouTube: pedir aos clientes de Britânia, Estácio, Guaraná e Shark Tank.
-3. ~~Fula~~: metas corrigidas pela usuária em 07/12/26 (ver 3.1). Oliveira da Serra: confirmar se as metas totais (feitas para 6 meses) valem para o período maior.
+3. ~~Fula e Oliveira da Serra~~: metas corrigidas pela usuária em 07/12/26 (ver 3.1).
 4. Britânia e Guaraná: YouTube diário ainda com janela de 90 dias (o usuário pode querer 60).
 5. Shark Tank: linhas 24, 144, 145, 274 e 275 estão "Publicado" mas o YouTube não devolve esses vídeos. Revisar com o time. Confirmar se a meta de impressões continua só para "Shark Tank Linear".
 6. BIC: 4 stories publicados desde out/26 sem link na base.

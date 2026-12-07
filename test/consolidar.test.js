@@ -67,8 +67,15 @@ test('Fula: 1º Engajamento, eng. orgânico logo após views orgânicas, ano cor
 test('Oliveira da Serra: ignora "meta popup", aceita "dia 2311"', async () => {
   const J = await rodar(), c = conta(J, 'os');
   assert.equal(c.corte, '2026-11-23');
-  assert.equal(J.metas.find(x => x.conta === 'os' && x.mes === '2026-11' && x.metrica === 'eng').valor, 5143);
-  assert.equal(J.metas.find(x => x.conta === 'os' && x.mes === '2026-10' && x.metrica === 'eng').valor, 2870);
+  const m = (mes, met) => J.metas.find(x => x.conta === 'os' && x.mes === mes && x.metrica === met).valor;
+  // a aba falsa tem 2.870 / 5.143; o CONFIG (07/12/2026) manda 1.153.846 views e 4.154 interações em todos os meses
+  for (const mes of ['2026-09', '2026-10', '2026-11', '2026-12', '2027-03']) {
+    assert.equal(m(mes, 'views'), 1153846, mes);
+    assert.equal(m(mes, 'eng'), 4154, mes);
+  }
+  const P = c.projeto.kpis;
+  assert.equal(P.find(k => /view/i.test(k.nome)).meta, 6923077);
+  assert.equal(P.find(k => !/view/i.test(k.nome)).meta, 24923);
 });
 
 test('BIC: views de mídia pela coluna ou totais − orgânicas; metas por plataforma; alerta de linha sem data', async () => {
