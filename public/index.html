@@ -165,9 +165,11 @@ select{border-radius:999px}
 .mhd{margin-top:2px}
 .mrow{border-top:0;background:var(--panel);border-radius:11px;padding:6px 10px;margin:4px 0;font-size:12.5px}
 .mhd{padding:0 10px}
-.mhd,.mrow{grid-template-columns:118px 98px 1fr 46px}
+.mhd,.mrow{grid-template-columns:118px 98px 1fr 52px}
 .mper{margin-left:0}
 .mrow .mp{font-family:Bricolage;font-weight:800;font-size:15px}
+.mrow .mp small{display:block;font-family:inherit;font-size:10px;font-weight:600;opacity:.8;white-space:nowrap}
+.mhd span:last-child{text-align:right;line-height:1.15}
 .bar{height:10px;border-radius:10px}.bar i{border-radius:10px}.bar u{width:3px;border-radius:3px;top:-4px;bottom:-4px}
 .pct{font-family:Bricolage;font-weight:800;letter-spacing:-.03em}
 .foot{border-top:0;padding-top:4px}
@@ -377,9 +379,9 @@ function card(r){
   // linhas de meta: nome | realizado / meta | barra (progresso + tracinho do esperado) | pacing
   const row=(nome,real,mt,fill,mark,pace,fr)=>`<div class="mrow"><span class="mn" title="${nome}">${nome}</span>
       <span class="mv"><b>${fr?fr(real):fmt(real)}</b> / ${fr?fr(mt):fmt(mt)}</span>
-      ${bar(fill, mark, st(pace))}<span class="mp" style="color:${st(pace)}" title="ritmo ${pace!=null&&isFinite(pace)?pc(pace):'—'}">${mt&&real!=null&&isFinite(real/mt)?pc(real/mt):'—'}</span></div>`;
+      ${bar(fill, mark, st(pace))}<span class="mp" style="color:${st(pace)}" title="ritmo ${pace!=null&&isFinite(pace)?pc(pace):'—'}">${mt&&real!=null&&isFinite(real/mt)?pc(real/mt):'—'}${!fr&&pace!=null&&isFinite(pace)?`<small>(${pc(pace)})</small>`:''}</span></div>`;
   const placar=l=>{const ok=l.filter(x=>x>=1).length;return `<b style="color:${st(l.length?ok/l.length:null)}">${ok} de ${l.length}</b> no ritmo`};
-  const hd=`<div class="mhd"><span>KPI</span><span>realizado / meta</span><span>progresso · <u></u> hoje</span><span>atingido</span></div>`;
+  const hd=`<div class="mhd"><span>KPI</span><span>realizado / meta</span><span>progresso · <u></u> hoje</span><span>atingido<br>(ritmo)</span></div>`;
   let blocos='';
   const mens=[['Views',v],['Engajamento',r.eng],['Seguidores',r.seg]];
   if(r.conta==='bic') mens.push(['Views orgânicas',r.vorg],['Views de mídia',r.vpago]);
@@ -417,11 +419,11 @@ function render(){
   const _lido=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(DATA.lidoEm||Date.now())).replace(',','');
   document.getElementById('stamp').innerHTML=(DATA.retrato?'Números da última leitura das planilhas, em '+_lido:'Lido das planilhas em '+_lido)+' · conteúdo até: '+DATA.contas.map(c=>`<span style="white-space:nowrap"><i class="dot" style="background:${fresh(diasDesde(c.corte))}"></i>${c.nome.split(' ·')[0]} ${dtBR(c.corte)}</span>`).join(' · ');
   document.getElementById('cards').innerHTML=R.map(card).join('')+(DATA.falhas||[]).map(f=>`<div class="card falha" style="--c:${PAL[f.id]||'var(--ink3)'}"><div class="chead">${f.id!=='_todas'?`<span class="badge">${SIGLAS[f.id]}</span>${NOMES[f.id]}`:'Painel de Marcas'}</div><div class="mblk"><div class="mhead"><span>Não foi possível ler</span></div><p class="ftxt">${f.texto}</p></div></div>`).join('');
-  const chip=(p,a)=>p==null?'<td class="na">sem meta</td>':`<td><span class="chip" style="background:color-mix(in srgb, ${st(p)} 18%, transparent);color:${st(p)}" title="ritmo ${pc(p)}">${pc(a)}</span></td>`;
+  const chip=(p,a)=>p==null?'<td class="na">sem meta</td>':`<td><span class="chip" style="background:color-mix(in srgb, ${st(p)} 18%, transparent);color:${st(p)}" title="ritmo ${pc(p)}">${pc(a)}</span><small>(ritmo ${pc(p)})</small></td>`;
   const tipo={mensal:'Mensal',projeto:'Do projeto',nenhuma:'Sem meta'};
   document.getElementById('tbl').innerHTML=`<thead>
     <tr><th></th><th class="grp sep" colspan="5">KPI principal</th><th class="grp sep" colspan="4">Conteúdo ${noP(mes)} (base)</th><th class="grp sep" colspan="2"></th></tr>
-    <tr><th>Conta</th><th class="sep">Meta</th><th>% atingido</th><th>Realizado / meta</th><th>Projeção</th><th>Precisa por dia</th>
+    <tr><th>Conta</th><th class="sep">Meta</th><th>% atingido (ritmo)</th><th>Realizado / meta</th><th>Projeção</th><th>Precisa por dia</th>
     <th class="sep">Views</th><th>${ANO(mes)?'vs ano ant.':'vs mês ant.'}</th><th>Engajamento</th><th>Conteúdos</th>
     <th class="sep">Investimento</th><th>Atualização</th></tr></thead><tbody>`+
     R.map(r=>{const c=C[r.conta],v=r.views,P=v.meta==null?r.proj:null,k=P?P.kpis[0]:null;
@@ -494,9 +496,9 @@ function openD(id){
   const r=window._R[id], c=C[id], mes=r.mes;
   let plat='';
   if(id==='bic'){
-    plat=`<div class="lab">Views por plataforma vs meta</div><div class="chart"><table class="mini"><thead><tr><th>Plataforma</th><th>Realizado</th><th>${r.ano?'Meta ano':'Meta mês'}</th><th>% atingido</th><th>Mídia</th><th>Orgânico</th></tr></thead><tbody>`+
+    plat=`<div class="lab">Views por plataforma vs meta</div><div class="chart"><table class="mini"><thead><tr><th>Plataforma</th><th>Realizado</th><th>${r.ano?'Meta ano':'Meta mês'}</th><th>% atingido (ritmo)</th><th>Mídia</th><th>Orgânico</th></tr></thead><tbody>`+
     ['YouTube','Instagram','TikTok'].map(p=>{const rs=r.pub.filter(x=>x.plat===p), v=sum(rs,'views'), me=metaEsp(id,mes,'views',p), mt=me.mt, pace=me.esp?v/me.esp:null;
-      return `<tr><td>${p}</td><td>${fmt(v)}</td><td>${fmt(mt)}</td><td style="color:${st(pace)};font-weight:700" title="ritmo ${pc(pace)}">${pc(mt?v/mt:null)}</td><td>${fmt(sumN(rs,'vpago'))}</td><td>${fmt(sumN(rs,'vorg'))}</td></tr>`}).join('')+`</tbody></table></div>`;
+      return `<tr><td>${p}</td><td>${fmt(v)}</td><td>${fmt(mt)}</td><td style="color:${st(pace)};font-weight:700" title="ritmo ${pc(pace)}">${pc(mt?v/mt:null)} <small style="font-weight:600">(${pc(pace)})</small></td><td>${fmt(sumN(rs,'vpago'))}</td><td>${fmt(sumN(rs,'vorg'))}</td></tr>`}).join('')+`</tbody></table></div>`;
   }
   const iss=DATA.issues.filter(i=>i.conta===id);
   document.getElementById('drawer').innerHTML=`
