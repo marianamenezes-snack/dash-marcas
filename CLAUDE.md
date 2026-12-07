@@ -114,7 +114,7 @@ URL de cada base: `https://docs.google.com/spreadsheets/d/<ID>/edit` (com `?gid=
 | est | Estácio | BR · YouTube | `171A_zrif3E5lHwCWtFtp5WyC8Xo1D_lLpsxT-0NTX1o` | — | BRL |
 | gua | Guaraná Antarctica | BR · Instagram, TikTok, YouTube, X, Facebook | `1wKJ4PYHURelb8eXni72q0qsvsR2CIucWeXVq5B0otVY` | 452832601 | BRL |
 
-Ordem de exibição = ordem da tabela. Siglas: SH, FU, OS, BI, CT, FP, BR, ES, GU.
+Ordem de exibição = ordem da tabela. Siglas: ST, FU, OS, BI, CT, FP, BR, ES, GA (ST e GA a pedido da usuária, 07/12/2026).
 
 **Cores por cliente:** shark `#c66d8c` · fula `#d39237` · os `#5f9a7d` · bic `#6a82c6` · ctt `#c4574e` · freeport `#9581c4` · brit `#3f9aa6` · est `#557fb3` · gua `#3a8457`.
 
