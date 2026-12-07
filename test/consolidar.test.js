@@ -43,21 +43,24 @@ test('Shark: aceita o cabeçalho antigo "Impressões"', async () => {
   assert.equal(conta(J, 'shark').projeto.kpis[0].atingido, 300);
 });
 
-test('Fula: 1º Engajamento, eng. orgânico logo após views orgânicas, ano corrigido, totais ignorados, metas mensais com Nova Projeção', async () => {
+test('Fula: 1º Engajamento, eng. orgânico logo após views orgânicas, ano corrigido, totais ignorados, metas do CONFIG na frente da aba', async () => {
   const J = await rodar(), c = conta(J, 'fula');
   assert.equal(c.corte, '2026-11-16');
   const [v, e] = c.projeto.kpis;
   assert.equal(v.atingido, 3500);    // 1000 + 2000 + 500 (20/11 fica depois do corte)
   assert.equal(e.atingido, 160);
-  assert.equal(v.meta, 9230769);
+  assert.equal(v.meta, 14048780);
+  assert.equal(e.meta, 50824);
   const b = J.rows.find(r => r.conta === 'fula' && r.titulo === 'Legenda B');
   assert.equal(b.eorg, 40);
   assert.ok(J.rows.some(r => r.conta === 'fula' && r.data === '2026-11-12'));
   assert.ok(!J.rows.some(r => r.conta === 'fula' && r.views === 99999));
   const m = (mes, met) => J.metas.find(x => x.conta === 'fula' && x.mes === mes && x.metrica === met).valor;
-  assert.equal(m('2026-09', 'eng'), 3826);
-  assert.equal(m('2026-10', 'eng'), 8471);
-  assert.equal(m('2026-11', 'views'), 1538462);
+  // a aba falsa tem 1.538.462 / 3.826 / 8.471; o CONFIG (07/12/2026) manda 2.341.463 views e 8.471 interações em todos os meses
+  for (const mes of ['2026-08', '2026-09', '2026-10', '2026-12', '2027-03']) {
+    assert.equal(m(mes, 'views'), 2341463, mes);
+    assert.equal(m(mes, 'eng'), 8471, mes);
+  }
   assert.equal(c.invest_mes, 1440);
 });
 
