@@ -442,7 +442,7 @@ function render(){
 function kpiBox(t,k,r,unit='views'){
   const has=k.meta!=null;
   return `<div class="kpi"><h4>${t}<i class="dot" style="background:${st(k.pace)}"></i></h4>
-   <div class="pct" style="color:${st(k.pace)}">${has?pc(k.atingido):fmt(k.real)}<em style="color:${st(k.pace)}">${has?'da meta atingido · '+(k.pace>=1?'no ritmo':'abaixo do ritmo')+' ('+pc(k.pace)+')':'sem meta'}</em></div>
+   <div class="pct" style="color:${st(k.pace)}">${has?pc(k.atingido,1):fmt(k.real)}<em style="color:${st(k.pace)}">${has?'da meta atingido · '+(k.pace>=1?'no ritmo':'abaixo do ritmo')+' ('+pc(k.pace)+')':'sem meta'}</em></div>
    ${has?bar(k.atingido,k.meta?k.esp/k.meta:r.d/r.D,st(k.pace)):''}
    <div class="kv"><span>Realizado</span><b>${fmt(k.real)}</b></div>
    ${has?`<div class="kv"><span>${r.ano?'Meta do ano (soma)':'Meta do mês'}</span><b>${fmt(k.meta)}</b></div><div class="kv"><span>Esperado até o corte</span><b>${fmt(k.esp)}</b></div><div class="kv sm">${r.d} de ${r.D} dias${r.ano?' do ano':''}</div>`:''}
@@ -453,7 +453,7 @@ function kpiBox(t,k,r,unit='views'){
 function taxaBox(r){
   const t=r.taxa, col=st(t.pace);
   return `<div class="kpi"><h4>Taxa de engajamento<i class="dot" style="background:${col}"></i></h4>
-   <div class="pct" style="color:${col}">${pc(t.real,2)}<em style="color:${col}">${t.pace>=1?'acima da meta':'abaixo da meta'} · ${pc(t.pace)} da meta</em></div>
+   <div class="pct" style="color:${col}">${pc(t.real,2)}<em style="color:${col}">${t.pace>=1?'acima da meta':'abaixo da meta'} · ${pc(t.pace,1)} da meta</em></div>
    ${bar(Math.min(1,t.pace||0),1,col)}
    <div class="kv"><span>Engajamento ÷ views ${noP(r.mes)}</span><b>${fmt(r.eng.real)} ÷ ${fmt(r.views.real)}</b></div>
    <div class="kv"><span>Meta${r.ano?' (média das mensais)':''}</span><b>${pc(t.meta,1)}</b></div>
@@ -462,7 +462,7 @@ function taxaBox(r){
 }
 function projBox(k,P){
   return `<div class="kpi"><h4>${k.nome}<i class="dot" style="background:${st(k.pace)}"></i></h4>
-   <div class="pct" style="color:${st(k.pace)}">${pc(k.ating)}<em style="color:${st(k.pace)}">da meta atingido · ${k.pace>=1?'no ritmo':'abaixo do ritmo'} (${pc(k.pace)})</em></div>
+   <div class="pct" style="color:${st(k.pace)}">${pc(k.ating,1)}<em style="color:${st(k.pace)}">da meta atingido · ${k.pace>=1?'no ritmo':'abaixo do ritmo'} (${pc(k.pace)})</em></div>
    ${bar(k.ating,P.frac,st(k.pace))}
    <div class="kv"><span>Atingido</span><b>${fmt(k.atingido)}</b></div>
    <div class="kv"><span>Meta do projeto</span><b>${fmt(k.meta)}</b></div>
@@ -498,7 +498,7 @@ function openD(id){
   if(id==='bic'){
     plat=`<div class="lab">Views por plataforma vs meta</div><div class="chart"><table class="mini"><thead><tr><th>Plataforma</th><th>Realizado</th><th>${r.ano?'Meta ano':'Meta mês'}</th><th>% atingido (ritmo)</th><th>Mídia</th><th>Orgânico</th></tr></thead><tbody>`+
     ['YouTube','Instagram','TikTok'].map(p=>{const rs=r.pub.filter(x=>x.plat===p), v=sum(rs,'views'), me=metaEsp(id,mes,'views',p), mt=me.mt, pace=me.esp?v/me.esp:null;
-      return `<tr><td>${p}</td><td>${fmt(v)}</td><td>${fmt(mt)}</td><td style="color:${st(pace)};font-weight:700" title="ritmo ${pc(pace)}">${pc(mt?v/mt:null)} <small style="font-weight:600">(${pc(pace)})</small></td><td>${fmt(sumN(rs,'vpago'))}</td><td>${fmt(sumN(rs,'vorg'))}</td></tr>`}).join('')+`</tbody></table></div>`;
+      return `<tr><td>${p}</td><td>${fmt(v)}</td><td>${fmt(mt)}</td><td style="color:${st(pace)};font-weight:700" title="ritmo ${pc(pace)}">${pc(mt?v/mt:null,1)} <small style="font-weight:600">(${pc(pace)})</small></td><td>${fmt(sumN(rs,'vpago'))}</td><td>${fmt(sumN(rs,'vorg'))}</td></tr>`}).join('')+`</tbody></table></div>`;
   }
   const iss=DATA.issues.filter(i=>i.conta===id);
   document.getElementById('drawer').innerHTML=`
