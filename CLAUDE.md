@@ -109,12 +109,12 @@ URL de cada base: `https://docs.google.com/spreadsheets/d/<ID>/edit` (com `?gid=
 | os | Oliveira da Serra | PT · TikTok | `1xWqKhfmzqC505du4j-wH2RNVW-rHsfZ20Qxy71sBmI4` | 13705809 | EUR |
 | bic | BIC · PodBrilhar | BR · YouTube, Instagram, TikTok | `16JNgEYbDBhEIHHhMSeTjEsHPuiL_3qxlntKUgPppig8` | 408885447 | BRL |
 | ctt | Banco CTT | PT · TikTok | `1IOXf45Tud2UE3_nGnAjEmRI-tvqlMSPghhvZ9kOFhNI` | — | EUR |
-| freeport | Freeport | PT · Instagram | `14Y858LqfAxYwK570r_nvUVqb6K_EA4LNilwLx-TtEe8` | — | EUR |
+| freeport | Via Outlet (antes Freeport; id interno continua freeport) | PT · Instagram | `14Y858LqfAxYwK570r_nvUVqb6K_EA4LNilwLx-TtEe8` | — | EUR |
 | brit | Britânia | BR · YouTube | `1q-6nW81ja03hhOT-gtSJi7_YIYZZRYoEzP1ffl8gXVs` | — | BRL |
 | est | Estácio | BR · YouTube | `171A_zrif3E5lHwCWtFtp5WyC8Xo1D_lLpsxT-0NTX1o` | — | BRL |
 | gua | Guaraná Antarctica | BR · Instagram, TikTok, YouTube, X, Facebook | `1wKJ4PYHURelb8eXni72q0qsvsR2CIucWeXVq5B0otVY` | 452832601 | BRL |
 
-Ordem de exibição = ordem da tabela. Siglas: ST, FU, OS, BI, CT, FP, BR, ES, GA (ST e GA a pedido da usuária, 07/12/2026).
+Ordem de exibição = ordem da tabela. Siglas: ST, FU, OS, BI, CT, VO, BR, ES, GA (ST e GA a pedido da usuária, 07/12/2026; Freeport virou Via Outlet · VO em 10/12/2026).
 
 **Cores por cliente:** shark `#c66d8c` · fula `#d39237` · os `#5f9a7d` · bic `#6a82c6` · ctt `#c4574e` · freeport `#9581c4` · brit `#3f9aa6` · est `#557fb3` · gua `#3a8457`.
 
@@ -126,7 +126,7 @@ Ordem de exibição = ordem da tabela. Siglas: ST, FU, OS, BI, CT, FP, BR, ES, G
 | Oliveira da Serra | **Atualizado em 07/12/26 pela usuária:** período 6.923.077 views · 24.923 interações. Mensais: 1.153.846 views e 4.154 interações, **em todos os meses** | 01/09/26 → 31/03/27 | Tudo no CONFIG, como na Fula (a aba tinha 2.870 / 5.143 de interações e 30.857 no período). Investimento mensal € 1.080 |
 | BIC | Mensais por plataforma (Todas/YouTube/Instagram/TikTok) × (views totais, orgânicas, pagas) × mai–dez/26 | mai–dez/26 | Aba `META` |
 | Banco CTT | Mensais de superação: 1.227.400 views · 3.760 eng. · 296 seguidores · taxa 0,3% (jan/26–jan/27). Período (superação): 13,5M views · 41.300 eng. · 3.200 seg., com "meta base" ao lado | 01/01/26 → 31/01/27 | Mensais no CONFIG. Período: aba `Meta Banco CTT` (Meta Projeto / **Atingido do time**) |
-| Freeport | Sem meta | — | — |
+| Via Outlet | Sem meta | — | — |
 | Britânia | 6 KPIs: view total 37,2M · eng. total 272,2 mil · inscritos 14,2 mil · view VOD 5,1M · view orgânico 370 mil · eng. orgânico 12,2 mil | 01/01/26 → 31/01/27 | Aba `Metas | Britânia` (**Atingido do time**) |
 | Estácio | Só orgânicas: 165.840 views · 4.992 interações | 01/05/26 → 30/04/27 | Aba `Meta | Estácio` (**Atingido do time**) |
 | Guaraná | Metas por campanha, fora da base → "sem meta" | — | — |
@@ -250,7 +250,7 @@ Manter **exatamente** o de `referencia/painel_artefato_atual.html` (CSS e funç�
 - Blocos numerados (01, 02) com linhas de KPI em pílulas: nome · realizado / meta · barra (preenchimento + tracinho do "esperado hoje") · pacing; placar "X de Y no ritmo".
 - **Meta do mês e do período** (Fula, Oliveira da Serra, CTT): card mostra **só a meta do mês**; período fica no pop-up.
 - **Só período** (Shark, Britânia, Estácio): card mostra o período com datas com ano, dias que faltam e % do tempo.
-- **Sem meta** (Freeport, Guaraná): views do período e interações, com variação vs mês anterior.
+- **Sem meta** (Via Outlet, Guaraná): views do período e interações, com variação vs mês anterior.
 - Rodapé: "N conteúdos no mês · views ▲x% vs mês ant." e "ver detalhe →".
 
 **Tudo reage ao filtro de período**: cards, tabela, pop-up, top 5 e médias.

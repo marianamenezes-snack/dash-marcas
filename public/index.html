@@ -251,7 +251,7 @@ body.lendo .btn.atual svg{animation:gira 1s linear infinite}
         <li><b>Corte por conta</b>: cada base é atualizada num dia diferente, então cada conta tem seu próprio "dia X de 30".</li>
         <li><b>Views e engajamento contam pela data de publicação</b> (lifetime do post). Posts recentes ainda estão crescendo, então o pacing do início do mês tende a sair subestimado.</li>
         <li><b>Comparativo</b>: o mesmo número de dias do mês anterior.</li>
-        <li><b>Moedas</b> não são somadas: BIC, Britânia, Estácio, Shark Tank e Guaraná em R$; Fula, Oliveira da Serra, Banco CTT e Freeport em €.</li>
+        <li><b>Moedas</b> não são somadas: BIC, Britânia, Estácio, Shark Tank e Guaraná em R$; Fula, Oliveira da Serra, Banco CTT e Via Outlet em €.</li>
         <li>Metas de Fula e Oliveira da Serra: usada a "Nova Projeção" de engajamento a partir do mês em que ela aparece na aba de meta.</li>
       </ul></div>
     </div>
@@ -593,8 +593,8 @@ setTheme(_t);
    Os números vêm de /api/dados (função na Vercel que lê as planilhas com a
    conta de serviço do Google). Nenhum dado das marcas fica guardado nesta página.
    ========================================================================== */
-const NOMES = {shark:'Shark Tank',fula:'Fula',os:'Oliveira da Serra',bic:'BIC · PodBrilhar',ctt:'Banco CTT',freeport:'Freeport',brit:'Britânia',est:'Estácio',gua:'Guaraná Antarctica'};
-const SIGLAS = {shark:'ST',fula:'FU',os:'OS',bic:'BI',ctt:'CT',freeport:'FP',brit:'BR',est:'ES',gua:'GA'};
+const NOMES = {shark:'Shark Tank',fula:'Fula',os:'Oliveira da Serra',bic:'BIC · PodBrilhar',ctt:'Banco CTT',freeport:'Via Outlet',brit:'Britânia',est:'Estácio',gua:'Guaraná Antarctica'};
+const SIGLAS = {shark:'ST',fula:'FU',os:'OS',bic:'BI',ctt:'CT',freeport:'VO',brit:'BR',est:'ES',gua:'GA'};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // segunda camada de proteção: o servidor já escapa os textos; aqui tiramos qualquer marcação que tenha escapado
