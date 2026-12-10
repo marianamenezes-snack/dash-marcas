@@ -308,6 +308,7 @@ body.pede-login .wrap,body.pede-login .tip{display:none}
 .lcard .lerro{min-height:20px;margin-top:10px;font-size:13px;color:var(--bad)}
 .lcard .lrod{margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink3)}
 .btn.sair{margin-left:0;border-radius:999px}
+.mhead .semm{font-family:Inter,sans-serif;font-weight:400;font-size:13px;letter-spacing:0;color:var(--ink2);margin-left:-2px}
 </style>
 </head>
 <body>
@@ -507,7 +508,7 @@ function card(r){
      ${r.taxa.meta!=null?row('Taxa de eng.',r.taxa.real,r.taxa.meta,Math.min(1,r.taxa.pace||0),1,r.taxa.pace,x=>pc(x,2)):''}</div>`;
   }
   if(!blocos){
-    blocos=`<div class="mblk"><div class="mhead"><span>Sem meta · ${lblP(r.mes)}</span><span>dia ${r.d} de ${r.D}</span></div>
+    blocos=`<div class="mblk"><div class="mhead"><span>${(l=>l.charAt(0).toUpperCase()+l.slice(1))(String(lblP(r.mes)))}<span class="semm">(sem meta)</span></span><span>dia ${r.d} de ${r.D}</span></div>
      <div class="big"><div class="pct" style="color:var(--ink)">${r.d?fmt(v.real):'—'}<small>${r.d&&r.pub.length?'views '+noP(r.mes):'sem conteúdo '+noP(r.mes)}</small></div>
       <div class="real"><b>${fmt(r.eng.real)}</b><span>engajamentos</span></div></div>
      ${r.ano?'':`<div class="delta">${dl(v.vsPrev)} views vs mesmo período de ${lblYM(prevYM(r.mes))}</div>`}</div>`;
