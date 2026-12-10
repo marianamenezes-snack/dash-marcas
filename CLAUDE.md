@@ -233,13 +233,14 @@ Títulos com até 90 caracteres (sem quebra de linha); plat 30; formato 30; edit
 
 ## 6. O visual (aprovado — "Estilo B · Grade" com luz no hover)
 
-Manter **exatamente** o de `referencia/painel_artefato_atual.html` (CSS e funções de render). Resumo das decisões:
+Base: `referencia/painel_artefato_atual.html` (funções de render), com a identidade da Snack por cima (10/12/2026). Resumo das decisões:
 
-**Identidade**
-- Nome "Painel de Marcas", símbolo da Snack: triângulo de play laranja `#f26a21`.
-- Destaque violeta `#5143d0` (claro) / `#8d82f0` (escuro).
-- Fontes Bricolage Grotesque (títulos/números) e Instrument Sans (texto), **embutidas** no arquivo, sem chamadas externas.
-- Fundo quase branco com grade quadriculada sutil; modo claro (padrão) e escuro, com botões ☾/☀ e escolha salva no navegador.
+**Identidade** — guia da Snack, aplicado em 10/12/2026 (aprovado pela usuária). **As cores de cada marca (PAL) não mudam.**
+- Nome "Painel de Marcas", símbolo da Snack: triângulo de play **roxo `#4F12E0`** no claro e **amarelo `#F0D20A`** no escuro (o laranja foi aposentado pelo guia: não usar laranja).
+- Paleta: off-white `#F5F3ED` (fundo), preto `#111111` (texto e linha do cabeçalho), roxo `#4F12E0` (destaque, botão "Atualizar dados", barras do detalhe), amarelo `#F0D20A` (pílula do mês, marcadores). Apoio: lilás `#8F66FA` (destaque no escuro), lavanda `#EDE7FF` (caixas de apoio), roxo profundo `#1E0866` (fundo do modo escuro).
+- Fontes (arquivos em `public/fonts`, servidos pelo próprio site, licença OFL em `public/fonts/LICENCAS.txt`): **Inter Tight Black** em manchetes e números (tracking −3% a −5%, entrelinha ~0,95); **Inter** no texto; **JetBrains Mono** só em rótulos `< ASSIM >`, `>>`, contadores, datas e legendas.
+- Cores de status (verde/amarelo/vermelho) continuam as mesmas.
+- Modo claro (padrão) e escuro, com botões ☾/☀ e escolha salva no navegador. O bloco de CSS "identidade Snack" fica no fim do `<style>` do `index.html`.
 
 **Cabeçalho**: logo, título, pílula do período, seletor rotulado **"Período"** (meses + "2026 · ano todo"), botão **"Atualizar dados"** (ícone gira enquanto lê), tema. Abaixo: carimbo "Lido das planilhas em dd/mm hh:mm · conteúdo até: …" e legenda de cores.
 
