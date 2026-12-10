@@ -1,10 +1,11 @@
 /* ==========================================================================
    GET /api/dados  → JSON consolidado das 9 bases
    GET /api/dados?atualizar=1  → ignora o cache (no máximo 1 vez por minuto)
-   O site é aberto (sem senha, decisão de 01/12/2026): esta rota não devolve nada além dos números do painel.
+   Só responde com sessão válida (login pedido pela usuária em 10/12/2026; ver lib/auth.js).
    ========================================================================== */
 import { consolidarTudo } from '../lib/consolidar.js';
 import { fonteGoogle } from '../lib/google.js';
+import { protegido } from '../lib/auth.js';
 
 const VALIDADE = 10 * 60e3;      // cache de 10 minutos
 const INTERVALO_FORCAR = 60e3;   // "Atualizar dados": no máximo 1 vez por minuto
@@ -31,6 +32,7 @@ export default async function handler(req, res){
   res.setHeader('Cache-Control', 'private, no-store, max-age=0');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return res.status(405).json({ erro: 'Método não permitido.' }); }
+  if (!protegido(req, res)) return;
 
   const forcar = String((req.query && req.query.atualizar) || '') === '1';
   const agora = Date.now();

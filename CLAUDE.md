@@ -2,7 +2,7 @@
 
 > Instruções para o Claude Code reproduzir o **Painel de Marcas** da Snack como um site na **Vercel**,
 > lendo as 9 bases do Google Planilhas ao vivo. Escrito em 01/12/2026 a partir do projeto feito no Claude.
-> **Decisão da usuária em 01/12/2026: o site fica aberto, sem senha.** Não recolocar senha sem ela pedir.
+> **Desde 10/12/2026 o site tem tela de login** (pedido da usuária; de 01/12 a 10/12 ficou aberto). Uma senha só para o time da Snack (`APP_PASSWORD`), sessão de 30 dias.
 > Os dados continuam confidenciais: nada de dados das marcas dentro do HTML, do JS ou do repositório.
 
 ---
@@ -10,7 +10,7 @@
 ## 0. Como trabalhar comigo (preferências do usuário — seguir sempre)
 
 - Responder sempre em **português**.
-- Os dados são confidenciais: nada de dados das marcas dentro do HTML, do JS ou do repositório. O site em si é aberto, sem senha (decisão da usuária, 01/12/2026).
+- Os dados são confidenciais: nada de dados das marcas dentro do HTML, do JS ou do repositório. O site pede a senha do time (tela de login desde 10/12/2026).
 - Quando mudar um arquivo, entregar o **arquivo completo**, nunca trechos. O usuário cola o código inteiro e já teve erro com colagem parcial.
 - **Tokens e credenciais nunca vão para o código nem para o chat.** Ficam em variáveis de ambiente da Vercel (e em `.env.local`, que está no `.gitignore`).
   - Apify: no código, só o placeholder `CODIGOAPIFYAQUI`, que o usuário troca.
@@ -34,7 +34,7 @@ Ao lado do painel, cada base tem scripts no **Apps Script** que preenchem os nú
 ### Histórico (para entender as decisões)
 1. Primeiro o painel era um **HTML local** gerado por `consolidar_bases.py` (Python + openpyxl, lendo .xlsx baixados).
 2. Depois virou um **artefato do Claude** que lia as planilhas ao vivo pelo conector do Google Sheets e guardava um "retrato" dos números para convidados. Limitações: só lê com a conta de quem está vendo, não aceita link público com conectores e o retrato só atualizava quando a dona abria a página.
-3. **Agora (este repositório):** site na Vercel com uma função de servidor que lê as planilhas com uma **conta de serviço do Google**, protegido por senha.
+3. **Agora (este repositório):** site na Vercel com uma função de servidor que lê as planilhas com uma **conta de serviço do Google**, com tela de login (senha do time).
 
 Arquivos de referência que acompanham este CLAUDE.md (colocar em `referencia/`, **não publicar**):
 - `referencia/painel_template.html` — visual aprovado (do pacote original, com o placeholder `/*DATA*/null`).
@@ -51,8 +51,10 @@ painel-de-marcas/
 ├─ public/
 │  └─ index.html          ← visual aprovado; busca /api/dados ao carregar
 ├─ api/
-│  └─ dados.js            ← função Node: lê as 9 planilhas, consolida e devolve JSON
+│  ├─ dados.js            ← função Node: lê as 9 planilhas, consolida e devolve JSON (só com sessão)
+│  └─ login.js            ← POST entra (cookie de 30 dias), GET diz se está logado, DELETE sai
 ├─ lib/
+│  ├─ auth.js             ← senha do painel: confere APP_PASSWORD, assina/valida o cookie com SESSION_SECRET
 │  ├─ google.js           ← autenticação da conta de serviço (Sheets + Drive, só leitura)
 │  ├─ config.js           ← BASES, CONFIG de metas fixas, nomes, siglas, cores
 │  └─ consolidar.js       ← SPECS de cada marca (porte da seção 5)
@@ -61,7 +63,7 @@ painel-de-marcas/
 ├─ test/
 │  ├─ planilhas-falsas.js ← planilhas falsas com os cabeçalhos reais
 │  ├─ consolidar.test.js  ← testes com planilhas falsas (seção 9)
-│  └─ api.test.js         ← API sem credenciais não quebra
+│  └─ api.test.js         ← login, sessão e API sem credenciais
 ├─ package.json
 ├─ vercel.json            ← opcional (região gru1, duração máxima da função)
 ├─ .env.example
@@ -80,8 +82,12 @@ painel-de-marcas/
 5. Escopos: `https://www.googleapis.com/auth/spreadsheets.readonly` e `https://www.googleapis.com/auth/drive.metadata.readonly`.
 
 ### 2.2 Acesso
-- **Site aberto, sem senha** (decisão da usuária em 01/12/2026). Quem tiver o link vê os números.
-  Se um dia quiser senha de volta: Basic Auth num `middleware.js` na raiz (com `PAINEL_USUARIO`/`PAINEL_SENHA`) ou Vercel Deployment Protection.
+- **Tela de login** (desde 10/12/2026, pedido da usuária; mesmo modelo do Ranking de Creators):
+  - a página (`public/index.html`) não tem dados; ela chama `/api/dados`, que responde **401** sem sessão, e aí a página mostra a tela de login;
+  - `POST /api/login { senha }` compara com `APP_PASSWORD` (HMAC, tempo constante) e devolve o cookie `dm_sess` (HttpOnly, Secure, SameSite=Strict, 30 dias) assinado com `SESSION_SECRET`;
+  - até 8 tentativas por minuto por IP; botão **Sair** no cabeçalho;
+  - **falha segura:** sem `APP_PASSWORD` ou `SESSION_SECRET` (32+ caracteres) a API fica fechada para todos.
+  - Para trocar a senha: mudar `APP_PASSWORD` na Vercel e fazer redeploy. Para derrubar todas as sessões: trocar `SESSION_SECRET`.
 - Cabeçalhos (em `vercel.json`): `X-Robots-Tag: noindex`, `Cache-Control: private, no-store`, CSP só com o próprio site.
 - O "Atualizar dados" relê no máximo 1 vez por minuto, para ninguém esgotar a cota do Google.
 
@@ -93,6 +99,8 @@ painel-de-marcas/
 ### 2.4 Variáveis de ambiente (`.env.example`)
 ```
 GOOGLE_SERVICE_ACCOUNT_JSON=
+APP_PASSWORD=          # senha que o time digita na tela de login (a usuária cadastra na Vercel)
+SESSION_SECRET=        # 32+ caracteres aleatórios; assina o cookie de sessão
 ```
 
 ---
@@ -276,7 +284,7 @@ Base: `referencia/painel_artefato_atual.html` (funções de render), com a ident
 4. `lib/consolidar.js`: portar `SPECS` de `referencia/consolidacao_referencia.js` (funções `lerBase`, `addRow`, `tabMetaProjeto`, `specPT`, regras de alerta). Trocar o `pedir(...)`/conector do Claude por chamadas à API do Google. Ler as 9 bases **em paralelo**; falha numa base vai para `falhas`.
 5. `api/dados.js`: monta o JSON da seção 5 com cache de 10 min e `?atualizar=1`.
 6. `public/index.html`: a partir de `referencia/painel_artefato_atual.html`, **remover** tudo que é do Claude (`claude.use`, conector, retrato em `db`, `user`) e trocar por `fetch('/api/dados')`, com estado "Carregando…", erro com botão "Tentar de novo" e botão "Atualizar dados" → `/api/dados?atualizar=1`. Manter CSS e funções de render idênticos.
-7. ~~`middleware.js`: Basic Auth~~ — removido: o site é aberto (decisão de 01/12/2026).
+7. Login: `lib/auth.js` + `api/login.js` + tela de login no `index.html` (10/12/2026). Sem `middleware.js`.
 8. Testes (seção 9): `npm test`. Números ao vivo: `npm run conferir` (precisa de `.env.local`).
 9. Rodar local com `vercel dev`, conferir com o usuário, depois `vercel --prod`. Configurar as variáveis de ambiente na Vercel **antes** do deploy.
 10. Entregar ao usuário: a URL e como dar acesso a uma planilha nova (compartilhar com o e-mail da conta de serviço).

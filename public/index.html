@@ -282,9 +282,48 @@ th{font-size:10px}
 /* cabeçalho: sem caixa, com a linha preta do guia embaixo */
 header.top{background:transparent;box-shadow:none;border-radius:0;border-bottom:2px solid var(--ink);padding:10px 2px 18px}
 .drawer{background:var(--bg)}
+
+/* ===== tela de login (10/12/2026) ===== */
+.login{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:var(--bg);padding:24px;overflow:auto}
+body.pede-login .login{display:grid}
+body.pede-login .wrap,body.pede-login .tip{display:none}
+.lcard{position:relative;width:min(420px,100%);background:var(--panel);border-radius:26px;padding:34px 30px 28px;
+  box-shadow:0 1px 0 var(--line),0 30px 60px -30px #1E086655;overflow:hidden}
+.lcard:after{content:"";position:absolute;right:-26px;top:-22px;width:96px;height:96px;background:#F0D20A;
+  clip-path:polygon(0 0,100% 50%,0 100%);transform:rotate(-18deg);border-radius:14px;opacity:.95}
+.lcard>*{position:relative;z-index:1}
+.lcard .lmarca{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.lcard .lmarca svg{width:40px;height:40px;flex:none}.lcard .lmarca path{fill:var(--logo)}
+.lcard .lkick{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lcard h1{margin:4px 0 6px;font-family:'Inter Tight',Inter,sans-serif;font-weight:900;font-size:38px;letter-spacing:-.045em;line-height:.95;color:var(--ink)}
+.lcard p{margin:0 0 22px;color:var(--ink2);font-size:14px;line-height:1.5}
+.lcard label{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.lcard input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--panel2);border:2px solid transparent;border-radius:14px;padding:12px 14px;outline:none}
+.lcard input:focus{border-color:var(--accent)}
+.lcard button{width:100%;margin-top:14px;font-family:'Inter Tight',Inter,sans-serif;font-weight:800;font-size:16px;letter-spacing:-.01em;
+  color:#fff;background:#4F12E0;border:0;border-radius:999px;padding:13px 18px;cursor:pointer}
+:root:not([data-theme=light]) .lcard button{background:#F0D20A;color:#111}
+.lcard button:disabled{opacity:.6;cursor:wait}
+.lcard button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.lcard .lerro{min-height:20px;margin-top:10px;font-size:13px;color:var(--bad)}
+.lcard .lrod{margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink3)}
+.btn.sair{margin-left:0;border-radius:999px}
 </style>
 </head>
 <body>
+<div class="login" id="login" aria-hidden="true">
+  <form class="lcard" id="formLogin" autocomplete="on">
+    <div class="lmarca"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6.5 Q8 4.8 8 8.3 V31.7 Q8 35.2 11 33.5 L33.2 21.8 Q36 20 33.2 18.2 Z"/></svg><span class="lkick">&lt; Snack · acesso interno &gt;</span></div>
+    <h1>Painel de Marcas</h1>
+    <p>Entre com a senha do time para ver os números das marcas.</p>
+    <input type="text" name="username" value="snack" autocomplete="username" hidden>
+    <label for="senha">Senha</label>
+    <input type="password" id="senha" name="password" autocomplete="current-password" required>
+    <button type="submit" id="btnEntrar">Entrar</button>
+    <div class="lerro" id="loginErro" role="alert"></div>
+    <div class="lrod">&gt;&gt; o acesso vale por 30 dias neste navegador</div>
+  </form>
+</div>
 <div class="wrap">
   <header class="top">
     <div class="logo" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><path d="M11 6.5 Q8 4.8 8 8.3 V31.7 Q8 35.2 11 33.5 L33.2 21.8 Q36 20 33.2 18.2 Z" fill="#4F12E0"/></svg></div>
@@ -293,6 +332,7 @@ header.top{background:transparent;box-shadow:none;border-radius:0;border-bottom:
     <div class="sp"></div>
     <label for="mes" style="font-size:12px;color:var(--ink3)">Período&nbsp;</label><select id="mes"></select>
     <button class="btn atual" id="btnAtualizar" type="button" title="Ler as planilhas de novo agora"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span>Atualizar dados</span></button>
+    <button class="btn sair" id="btnSair" type="button" title="Sair do painel neste navegador">Sair</button>
     <div class="theme" role="group" aria-label="Tema"><button id="thDark" title="Versão escura" onclick="setTheme('dark')">☾</button><button id="thLight" title="Versão clara" onclick="setTheme('light')">☀</button></div>
   </header>
   <div class="sub">
@@ -701,6 +741,7 @@ async function carregar(forcar){
     try { r = await fetch('/api/dados' + (forcar ? '?atualizar=1' : ''), { credentials: 'same-origin', cache: 'no-store', signal: ctl.signal }); }
     finally { clearTimeout(tmr); }
     let J = null; try { J = await r.json(); } catch (e) {}
+    if (r.status === 401) { mostrarLogin(); return; }
     if (!r.ok || !J || !Array.isArray(J.contas)) throw new Error((J && J.erro) || `O servidor respondeu ${r.status}.`);
     DATA = limpar(J);
     C = Object.fromEntries(DATA.contas.map(c => [c.id, c]));
@@ -721,6 +762,41 @@ async function carregar(forcar){
     carregando = false;
   }
 }
+
+// ---------- login ----------
+function mostrarLogin(msg){
+  DATA = { contas: [], rows: [], metas: [], issues: [], falhas: [] }; C = {};
+  document.body.classList.add('pede-login');
+  document.getElementById('login').setAttribute('aria-hidden', 'false');
+  document.getElementById('loginErro').textContent = msg || '';
+  setTimeout(() => document.getElementById('senha').focus(), 30);
+}
+document.getElementById('formLogin').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const campo = document.getElementById('senha'), btn = document.getElementById('btnEntrar'), erro = document.getElementById('loginErro');
+  if (!campo.value) { erro.textContent = 'Digite a senha.'; return; }
+  btn.disabled = true; btn.textContent = 'Entrando…'; erro.textContent = '';
+  try {
+    const r = await fetch('/api/login', { method: 'POST', credentials: 'same-origin', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ senha: campo.value }) });
+    let J = null; try { J = await r.json(); } catch (e) {}
+    if (!r.ok) { erro.textContent = (J && J.erro) || 'Não deu para entrar agora.'; campo.select(); return; }
+    campo.value = '';
+    document.body.classList.remove('pede-login');
+    document.getElementById('login').setAttribute('aria-hidden', 'true');
+    carregar(false);
+  } catch (e) {
+    erro.textContent = 'Sem conexão com o servidor. Tente de novo.';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Entrar';
+  }
+});
+document.getElementById('btnSair').addEventListener('click', async () => {
+  try { await fetch('/api/login', { method: 'DELETE', credentials: 'same-origin', cache: 'no-store' }); } catch (e) {}
+  closeD();
+  document.getElementById('cards').innerHTML = ''; document.getElementById('tbl').innerHTML = ''; document.getElementById('issues').innerHTML = '';
+  mostrarLogin();
+});
 
 document.getElementById('btnAtualizar').addEventListener('click', () => carregar(true));
 carregar(false);
