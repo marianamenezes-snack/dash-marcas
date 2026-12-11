@@ -145,11 +145,11 @@ export function planilhasFalsas(){
         [S('2026-11-28'), 'Vídeo', 'Cozinha', 'Chef', 'Air fryer', '', 'bbbbbbbbbbb', 5000, 200, 300, 10, 7],
       ] },
       'Metas | Britânia': { linhas: [
-        ['Métrica', 'Meta', 'Atingido'],
-        ['View total', 37200000, 24410568],
-        ['Engajamento orgânico', 12200, 5000],
-        ['TOTAL', 1, 1],
-        ['Atualizado no dia: 20 de novembro'],
+        ['Métrica', 'Meta', 'Atingido', '%', '', '', 'TOTAL', 'Meta Projeto', 'Atingido', '%'],
+        ['View total', 37200000, 24410568, '', '', '', 'View total', 37200000, 30000000],
+        ['Engajamento orgânico', 12200, 5000, '', '', '', 'View orgânico', 370000, ''],
+        ['TOTAL', 1, 1, '', '', '', 'Engajamento orgânico', 12200, 9000],
+        ['Atualizado no dia: 20 de novembro', '', '', '', '', '', 'Atualizado no dia: 21 de novembro'],
       ] },
     },
     [id('est')]: {
