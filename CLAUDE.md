@@ -169,7 +169,7 @@ export const CONFIG = {
 
 **"Hoje"** = data atual no fuso `America/Sao_Paulo`. Linhas com data futura não entram.
 
-**Status "publicado"** = linha com views > 0 **ou** interações > 0 (desde 11/12/2026: no Guaraná, posts de imagem/carrossel do Instagram vêm só com engajamento, sem views, e ficavam fora do realizado). Linhas futuras ou sem números ficam "planejado" e não entram no realizado. Shark Tank: só linhas com Status = "Publicado".
+**Status "publicado"** = linha com views > 0 **ou** interações > 0 (desde 11/12/2026: no Guaraná, posts de imagem/carrossel do Instagram vêm só com engajamento, sem views, e ficavam fora do realizado). **Decisão da usuária (11/12/2026), Guaraná:** post sem views quase sempre é carrossel ou imagem; ele **tem que ser considerado** — entra com 0 views e com o engajamento normal. Não filtrar nem tratar como erro. Linhas futuras ou sem números ficam "planejado" e não entram no realizado. Shark Tank: só linhas com Status = "Publicado".
 
 **Corte** de cada conta = data do último conteúdo publicado na base, **ou** a data no nome da aba de dados quando ela tiver ("dados | atualizado dia 16/11" → 16/11; aceitar também "dia 1611"). Usam o nome da aba: Fula, Oliveira da Serra, Shark Tank. Ano: o mais recente que não passe de hoje.
 
@@ -219,7 +219,7 @@ Na API do Sheets, usar `spreadsheets.get` com `includeGridData` e `fields` só c
 | brit | começa com `Base de Dados` (hoje "Base de Dados - até set") | Data, Tipo de Post→formato, Editoria, Creator, Legenda/Caption, Link do Post (vazio → `https://www.youtube.com/watch?v=<Codigo do Post>`), Visualizações Totais, Engajamento Total, Visualizações Orgânicas, Engajamento Orgânico, Novos Seguidores. Plataforma YouTube | começa com `Metas | Brit` (A1:E14); renomear "Engajamento orgânico"→"Eng. orgânico" |
 | est | começa com `Base de Dados` (hoje "Base de Dados - ATT até 31/10") | Data, Tipo de Post, Editoria, Nome Influenciador Principal, Legenda/Caption, Link do Post, Visualizações, Engajamento, Visualizações Orgânicas, Engajamento Orgânico, Inscritos. Plataforma YouTube | começa com `Meta | Est` (A1:E10); nomes: Visualizações→"Views orgânicas", Interações→"Interações org." |
 | shark | começa com `VÍDEOS` | Data de publicação, Título, Formato (também vai para editoria), Status (só "Publicado"), **Vídeo** (texto "Clique aqui" com o link no **hyperlink** da célula), Visualizações, **Impressões Miniatura + Impressões Anúncios** (aceitar o antigo "Impressões"), Engajamento, Inscritos | começa com `META` (A1:H13) |
-| gua | igual a `BASE` (cuidado: existem "BASE_STORY" e "BASE OLD") | Data (só ≥ 2026), Plataforma/Rede, Tipo de Post→formato, Nome da Campanha→editoria, Nome do Influenciador Principal (cabeçalho tem espaço no fim), Legenda/Caption, Link do Post, Visualizações Totais, Engajamento Total, Visualizações Orgânicas, Engajamento Orgânico | — |
+| gua | igual a `BASE` (cuidado: existem "BASE_STORY" e "BASE OLD"). Carrossel/imagem vêm **sem views e com engajamento**: contam como publicados (decisão da usuária, 11/12/2026) | Data (só ≥ 2026), Plataforma/Rede, Tipo de Post→formato, Nome da Campanha→editoria, Nome do Influenciador Principal (cabeçalho tem espaço no fim), Legenda/Caption, Link do Post, Visualizações Totais, Engajamento Total, Visualizações Orgânicas, Engajamento Orgânico | — |
 
 Data de alteração de cada planilha: Drive `files.get(fileId, fields=modifiedTime, supportsAllDrives=true)` → hora de São Paulo.
 
