@@ -112,7 +112,7 @@ test('Britânia e Estácio: atingido da aba, nomes ajustados, link montado pelo 
   assert.match(b.projeto.obs, /2025/);
   assert.equal(J.rows.find(r => r.conta === 'brit').link, 'https://www.youtube.com/watch?v=bbbbbbbbbbb');
   const e = conta(J, 'est');
-  assert.deepEqual(e.projeto.kpis.map(k => [k.nome, k.meta, k.atingido]), [['Views orgânicas', 165840, 105273], ['Interações org.', 4992, 3000]]);
+  assert.deepEqual(e.projeto.kpis.map(k => [k.nome, k.meta, k.atingido]), [['Views orgânicas', 165840, 105273], ['Engajamento orgânico', 4992, 3000]]);
 });
 
 test('Guaraná: aba BASE exata, só 2026, sem meta (alerta alto)', async () => {

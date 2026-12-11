@@ -520,7 +520,7 @@ function top3(r){
 function card(r){
   const c=C[r.conta], v=r.views, P=r.proj;
   // linhas de meta: nome | realizado / meta | barra (progresso + tracinho do esperado) | pacing
-  const row=(nome,real,mt,fill,mark,pace,fr)=>`<div class="mrow"><span class="mn" title="${nome}">${nome}</span>
+  const row=(nome,real,mt,fill,mark,pace,fr)=>`<div class="mrow"><span class="mn" title="${nome}">${nome==='Engajamento orgânico'?'Engajamento org.':nome}</span>
       <span class="mv"><b>${fr?fr(real):fmt(real)}</b> / ${fr?fr(mt):fmt(mt)}</span>
       ${bar(fill, mark, st(pace))}<span class="mp" style="color:${st(pace)}" title="ritmo ${pace!=null&&isFinite(pace)?pc(pace):'—'}">${mt&&real!=null&&isFinite(real/mt)?pc(real/mt):'—'}${!fr&&pace!=null&&isFinite(pace)?`<small>(${pc(pace)})</small>`:''}</span></div>`;
   const placar=l=>{const ok=l.filter(x=>x>=1).length;return `<b style="color:${st(l.length?ok/l.length:null)}">${ok} de ${l.length}</b> no ritmo`};
