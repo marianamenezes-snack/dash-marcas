@@ -169,7 +169,7 @@ export const CONFIG = {
 
 **"Hoje"** = data atual no fuso `America/Sao_Paulo`. Linhas com data futura não entram.
 
-**Status "publicado"** = linha com views > 0 **ou** interações > 0 (desde 11/12/2026: no Guaraná, posts de imagem/carrossel do Instagram vêm só com engajamento, sem views, e ficavam fora do realizado). **Decisão da usuária (11/12/2026), Guaraná:** post sem views quase sempre é carrossel ou imagem; ele **tem que ser considerado** — entra com 0 views e com o engajamento normal. Não filtrar nem tratar como erro. Linhas futuras ou sem números ficam "planejado" e não entram no realizado. Shark Tank: só linhas com Status = "Publicado".
+**Status "publicado"** = linha com views > 0 **ou** interações > 0 (desde 11/12/2026: no Guaraná, posts de imagem/carrossel do Instagram vêm só com engajamento, sem views, e ficavam fora do realizado). **Decisão da usuária (11/12/2026), Guaraná:** post sem views quase sempre é carrossel ou imagem; ele **tem que ser considerado** — entra com 0 views e com o engajamento normal. Não filtrar nem tratar como erro. **Taxa de engajamento** (interações ÷ views) usa **só os posts com views**: os sem views ficam fora do numerador e do denominador (decisão da usuária, 11/12/2026). Linhas futuras ou sem números ficam "planejado" e não entram no realizado. Shark Tank: só linhas com Status = "Publicado".
 
 **Corte** de cada conta = data do último conteúdo publicado na base, **ou** a data no nome da aba de dados quando ela tiver ("dados | atualizado dia 16/11" → 16/11; aceitar também "dia 1611"). Usam o nome da aba: Fula, Oliveira da Serra, Shark Tank. Ano: o mais recente que não passe de hoje.
 
@@ -188,6 +188,8 @@ export const CONFIG = {
 **Frescor da base:** verde até 2 dias · amarelo 3–5 · vermelho > 5.
 
 **Médias da marca** — média **aritmética** (não mediana, decisão do usuário): posts; views/post; interações/post; taxa = interações ÷ views. No mês, comparar com a média dos 3 meses anteriores completos; no ano, só o ano.
+
+**Plataformas:** a grafia é unificada na leitura ("Youtube" → "YouTube" etc.). O filtro do Top 5 lista todas as redes que a marca teve no ano; se a rede não tem post no período, aparece "Sem conteúdos publicados em <rede> no período".
 
 **Moedas** nunca são somadas entre si (R$ e €).
 
