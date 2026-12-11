@@ -123,7 +123,7 @@ URL de cada base: `https://docs.google.com/spreadsheets/d/<ID>/edit` (com `?gid=
 | est | Estácio | BR · YouTube | `171A_zrif3E5lHwCWtFtp5WyC8Xo1D_lLpsxT-0NTX1o` | — | BRL |
 | gua | Guaraná Antarctica | BR · Instagram, TikTok, YouTube, X, Facebook | `1wKJ4PYHURelb8eXni72q0qsvsR2CIucWeXVq5B0otVY` | 452832601 | BRL |
 
-Ordem de exibição = ordem da tabela. Siglas: ST, FU, OS, BI, CT, VO, BR, ES, GA (ST e GA a pedido da usuária, 07/12/2026; Freeport virou Via Outlet · VO em 10/12/2026).
+Ordem de exibição = **alfabética pelo nome** (pedido da usuária, 11/12/2026, enquanto não há prioridade entre as marcas; a página ordena ao carregar). Siglas: ST, FU, OS, BI, CT, VO, BR, ES, GA (ST e GA a pedido da usuária, 07/12/2026; Freeport virou Via Outlet · VO em 10/12/2026).
 
 **Cores por cliente:** shark `#c66d8c` · fula `#d39237` · os `#5f9a7d` · bic `#6a82c6` · ctt `#c4574e` · freeport `#9581c4` · brit `#3f9aa6` · est `#557fb3` · gua `#3a8457`.
 
@@ -250,10 +250,10 @@ Base: `referencia/painel_artefato_atual.html` (funções de render), com a ident
 
 **Identidade** — guia da Snack, aplicado em 10/12/2026 (aprovado pela usuária). **As cores de cada marca (PAL) não mudam.**
 - Nome "Painel de Marcas", símbolo da Snack: triângulo de play **roxo `#4F12E0`** no claro e **amarelo `#F0D20A`** no escuro (o laranja foi aposentado pelo guia: não usar laranja).
-- Paleta: off-white `#F5F3ED` (fundo), preto `#111111` (texto e linha do cabeçalho), roxo `#4F12E0` (destaque, botão "Atualizar dados", barras do detalhe), amarelo `#F0D20A` (pílula do mês, marcadores). Apoio: lilás `#8F66FA` (destaque no escuro), lavanda `#EDE7FF` (caixas de apoio), roxo profundo `#1E0866` (fundo do modo escuro).
+- Paleta: off-white `#F5F3ED` (fundo), preto `#111111` (texto e linha do cabeçalho), roxo `#4F12E0` (destaque, botão "Atualizar dados", barras do detalhe), amarelo `#F0D20A` (pílula do mês, marcadores). Apoio: lilás `#8F66FA` (destaque no escuro), lavanda `#EDE7FF` (caixas de apoio), roxo profundo `#1E0866` (foi o fundo do modo escuro até 11/12/2026; hoje o escuro é preto/chumbo).
 - Fontes (arquivos em `public/fonts`, servidos pelo próprio site, licença OFL em `public/fonts/LICENCAS.txt`): **Inter Tight Black** em manchetes e números (tracking −3% a −5%, entrelinha ~0,95); **Inter** no texto; **JetBrains Mono** só em rótulos `< ASSIM >`, `>>`, contadores, datas e legendas.
 - Cores de status (verde/amarelo/vermelho) continuam as mesmas.
-- Modo claro (padrão) e escuro, com botões ☾/☀ e escolha salva no navegador. O bloco de CSS "identidade Snack" fica no fim do `<style>` do `index.html`.
+- Modo claro (padrão) e escuro, com botões ☾/☀ e escolha salva no navegador. **Escuro = preto/chumbo** (fundo `#111111`, cards `#1C1C1F`, caixas `#26262B`), aprovado em 11/12/2026 no lugar do roxo profundo, que cansava a leitura. O bloco de CSS "identidade Snack" fica no fim do `<style>` do `index.html`.
 
 **Cabeçalho**: logo, título, pílula do período, seletor rotulado **"Período"** (meses + "2026 · ano todo"), botão **"Atualizar dados"** (ícone gira enquanto lê), tema. Abaixo: carimbo "Lido das planilhas em dd/mm hh:mm · conteúdo até: …" e legenda de cores.
 
@@ -264,7 +264,9 @@ Base: `referencia/painel_artefato_atual.html` (funções de render), com a ident
 - Blocos numerados (01, 02) com linhas de KPI em pílulas: nome · realizado / meta · barra (preenchimento + tracinho do "esperado hoje") · pacing; placar "X de Y no ritmo".
 - **Meta do mês e do período** (Fula, Oliveira da Serra, CTT): card mostra **só a meta do mês**; período fica no pop-up.
 - **Só período** (Shark, Britânia, Estácio): card mostra o período com datas com ano, dias que faltam e % do tempo.
-- **Sem meta** (Via Outlet, Guaraná): views do período e interações, com variação vs mês anterior.
+- **Sem meta** (Via Outlet, Guaraná): views do período e interações, com variação vs mês anterior, e **Top 3 mais engajados** do período (legenda com link ↗, interações e rede), aprovado em 11/12/2026.
+- **Números reduzidos** ("791 mil", "2,34 mi") mostram o valor completo ao passar o mouse (`fmt` → `<span data-full>`; nos gráficos SVG usar `fmtTxt`).
+- **Redes** no cabeçalho do card aparecem todas, em até 2 linhas; o nome da marca não quebra.
 - Rodapé: "N conteúdos no mês · views ▲x% vs mês ant." e "ver detalhe →".
 
 **Tudo reage ao filtro de período**: cards, tabela, pop-up, top 5 e médias.
@@ -358,3 +360,4 @@ Aprendizados: nenhum scraper lista os posts próprios do @guarana no TikTok (o t
 7. Metas novas do Guaraná (Guaraná Fibras, Carnaval, Copa feminina) quando existirem.
 8. BIC: a base mudou para a planilha nova em 11/12/2026. O script do YouTube (`BIC_youtube_v10`) estava instalado na planilha **antiga** (que tem a aba `_log_youtube`); a nova não tem essa aba. Confirmar se a automação foi instalada na planilha nova.
 9. Revisão de 11/12/2026 (o time vai olhar na planilha): BIC com 7 Shorts do YouTube com views e sem engajamento (jul–nov/26) e 3 vídeos com link repetido; Guaraná com 14 posts do Instagram de julho com interações muito maiores que as views, 1 post repetido e 6 posts com views e sem engajamento.
+10. **Aguardando resposta da usuária** (11/12/2026): ela vai confirmar com o time se as views dos **Stories Orgânicos da BIC** entram no cálculo da taxa de engajamento (hoje entram, com 0 interações, e puxam a taxa para baixo). Não mudar até ela responder.

@@ -227,9 +227,9 @@ body.lendo .btn.atual svg{animation:gira 1s linear infinite}
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/jetbrains-mono-latin-700-normal.woff2) format('woff2')}
 
-:root{ /* escuro = roxo profundo, a escolha da casa para versões escuras */
-  --bg:#1E0866;--panel:#28107A;--panel2:#321A8A;--line:#3F2699;--ink:#F5F3ED;--ink2:#CFC6F2;--ink3:#9F92D9;--track:#3A2292;
-  --accent:#8F66FA;--hover:#2D1482;--tipbg:#28107A;--tipline:#4A30A8;--grid:transparent;--logo:#F0D20A;--pillbg:#F0D20A;--pillink:#111111}
+:root{ /* escuro = preto/chumbo (pedido da usuária, 11/12/2026: o roxo profundo cansava a leitura); roxo/lilás só nos destaques */
+  --bg:#111111;--panel:#1C1C1F;--panel2:#26262B;--line:#34343A;--ink:#F5F3ED;--ink2:#C9C7CE;--ink3:#8F8D96;--track:#303036;
+  --accent:#8F66FA;--hover:#232328;--tipbg:#1C1C1F;--tipline:#3E3E45;--grid:transparent;--logo:#F0D20A;--pillbg:#F0D20A;--pillink:#111111}
 [data-theme=light]{ /* claro = off-white + preto + roxo */
   --bg:#F5F3ED;--panel:#FFFFFF;--panel2:#EDE7FF;--line:#E2DED3;--ink:#111111;--ink2:#45434D;--ink3:#7C7984;--track:#ECE8DE;
   --accent:#4F12E0;--hover:#FAF8F2;--tipbg:#FFFFFF;--tipline:#E2DED3;--grid:transparent;--logo:#4F12E0;--pillbg:#F0D20A;--pillink:#111111}
@@ -288,7 +288,7 @@ header.top{background:transparent;box-shadow:none;border-radius:0;border-bottom:
 body.pede-login .login{display:grid}
 body.pede-login .wrap,body.pede-login .tip{display:none}
 .lcard{position:relative;width:min(420px,100%);background:var(--panel);border-radius:26px;padding:34px 30px 28px;
-  box-shadow:0 1px 0 var(--line),0 30px 60px -30px #1E086655;overflow:hidden}
+  box-shadow:0 1px 0 var(--line),0 30px 60px -30px #00000088;overflow:hidden}
 .lcard:after{content:"";position:absolute;right:-26px;top:-22px;width:96px;height:96px;background:#F0D20A;
   clip-path:polygon(0 0,100% 50%,0 100%);transform:rotate(-18deg);border-radius:14px;opacity:.95}
 .lcard>*{position:relative;z-index:1}
@@ -309,6 +309,22 @@ body.pede-login .wrap,body.pede-login .tip{display:none}
 .lcard .lrod{margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink3)}
 .btn.sair{margin-left:0;border-radius:999px}
 .mhead .semm{font-family:Inter,sans-serif;font-weight:400;font-size:13px;letter-spacing:0;color:var(--ink2);margin-left:-2px}
+/* 11/12/2026: redes em até 2 linhas · top 3 no card sem meta · valor completo no hover */
+.cnm{white-space:nowrap}
+.chead .badge{flex-shrink:0}
+.chead{flex-wrap:wrap;row-gap:6px}
+.cper.longa{flex-basis:100%;margin-left:0;text-align:left;white-space:nowrap;width:max-content;max-width:100%;flex-grow:0}
+.cper{white-space:normal;overflow:visible;text-overflow:clip;max-width:none;flex:0 1 auto;min-width:0;text-align:right;line-height:1.35;border-radius:12px}
+.nb{cursor:help}
+.top3{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.t3h{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.t3{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;padding:6px 0;color:var(--ink);text-decoration:none;font-size:13px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.t3:last-child{border-bottom:0}
+.t3n{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--c)}
+.t3t{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+a.t3:hover .t3t{text-decoration:underline;text-underline-offset:3px}
+a.t3 .t3t:after{content:' ↗';color:var(--ink3)}
+.t3v{text-align:right;white-space:nowrap}.t3v b{font-family:'Inter Tight';font-weight:800}.t3v small{display:block;font-size:10.5px;color:var(--ink3)}
 </style>
 </head>
 <body>
@@ -378,10 +394,13 @@ const MNL = ['janeiro','fevereiro','março','abril','maio','junho','julho','agos
 
 // ---------- formatação ----------
 const nf = (v,d=0)=>v.toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:d});
-function fmt(v){ if(v==null||isNaN(v)) return '—'; const a=Math.abs(v);
+// fmtTxt: texto puro (gráficos SVG); fmt: igual, mas o número reduzido mostra o valor inteiro ao passar o mouse
+function fmtTxt(v){ if(v==null||isNaN(v)) return '—'; const a=Math.abs(v);
   if(a>=1e9) return nf(v/1e9, 2)+' bi';
   if(a>=1e6) return nf(v/1e6, a>=1e7?1:2)+' mi'; if(a>=1e3) return nf(v/1e3, a>=1e4?0:1)+' mil'; return nf(v,0); }
-const money=(v,m)=> v==null?'—':(m==='EUR'?'€ ':'R$ ')+fmt(v);
+const cheio=(txt,full)=>`<span class="nb" data-full="${full}">${txt}</span>`;
+function fmt(v){ const t=fmtTxt(v); return v!=null&&!isNaN(v)&&Math.abs(v)>=1e3?cheio(t,nf(Math.round(v))):t; }
+const money=(v,m)=>{ if(v==null) return '—'; const p=m==='EUR'?'€ ':'R$ ', t=p+fmtTxt(v); return Math.abs(v)>=1e3?cheio(t,p+nf(Math.round(v))):t; };
 const pc=(v,d=0)=> v==null||!isFinite(v)?'—':nf(v*100,d)+'%';
 const st=p=> p==null?'var(--none)': p>=1?'var(--good)': p>=.85?'var(--warn)':'var(--bad)';
 function dl(v){ if(v==null||!isFinite(v)) return '<span class="na">—</span>'; const s=v>=0?'▲':'▼'; return `<span class="${v>=0?'up':'dn'}">${s} ${nf(Math.abs(v)*100,0)}%</span>`; }
@@ -485,6 +504,14 @@ sel.onchange=render;
 // ---------- render ----------
 function bar(pctFill,pctMark,color){ return `<div class="bar"><i style="width:${Math.min(100,(pctFill||0)*100)}%;background:${color}"></i>${pctMark!=null?`<u style="left:calc(${Math.min(100,pctMark*100)}% - 1px)"></u>`:''}</div>`; }
 
+// card sem meta: os 3 conteúdos com mais interações no período (legenda com link + interações)
+function top3(r){
+  const t=[...r.pub].filter(x=>x.eng>0).sort((a,b)=>b.eng-a.eng).slice(0,3);
+  if(!t.length) return '';
+  const lin=(x,i)=>{const inner=`<span class="t3n">${i+1}</span><span class="t3t">${x.titulo||'(sem legenda)'}</span><span class="t3v"><b>${fmt(x.eng)}</b><small>${x.plat}</small></span>`;
+    return x.link?`<a class="t3" href="${x.link}" target="_blank" rel="noopener noreferrer" title="Abrir o conteúdo" onclick="event.stopPropagation()">${inner}</a>`:`<div class="t3">${inner}</div>`};
+  return `<div class="top3"><div class="t3h"><span>Top 3 · mais engajados</span><span>interações</span></div>${t.map(lin).join('')}</div>`;
+}
 function card(r){
   const c=C[r.conta], v=r.views, P=r.proj;
   // linhas de meta: nome | realizado / meta | barra (progresso + tracinho do esperado) | pacing
@@ -514,10 +541,10 @@ function card(r){
     blocos=`<div class="mblk"><div class="mhead"><span>${(l=>l.charAt(0).toUpperCase()+l.slice(1))(String(lblP(r.mes)))}<span class="semm">(sem meta)</span></span><span>dia ${r.d} de ${r.D}</span></div>
      <div class="big"><div class="pct" style="color:var(--ink)">${r.d?fmt(v.real):'—'}<small>${r.d&&r.pub.length?'views '+noP(r.mes):'sem conteúdo '+noP(r.mes)}</small></div>
       <div class="real"><b>${fmt(r.eng.real)}</b><span>engajamentos</span></div></div>
-     ${r.ano?'':`<div class="delta">${dl(v.vsPrev)} views vs mesmo período de ${lblYM(prevYM(r.mes))}</div>`}</div>`;
+     ${r.ano?'':`<div class="delta">${dl(v.vsPrev)} views vs mesmo período de ${lblYM(prevYM(r.mes))}</div>`}${top3(r)}</div>`;
   }
   return `<div class="card" style="--c:${c.cor}" onclick="openD('${c.id}')">
-    <div class="chead"><span class="badge">${c.sigla}</span>${c.nome}<span class="cper">${c.redes}</span></div>
+    <div class="chead"><span class="badge">${c.sigla}</span><span class="cnm">${c.nome}</span><span class="cper${c.redes.split(' · ').length>2?' longa':''}">${c.redes}</span></div>
     ${updLine(c)}${blocos}
     <div class="foot"><span>${r.nPub} conteúdos ${noP(r.mes)}${r.ano?'':` · views ${dl(v.vsPrev)} vs ${lblYM(prevYM(r.mes))}`}</span><span>ver detalhe →</span></div>
   </div>`;
@@ -588,9 +615,9 @@ function histChart(conta,mes){
   const W=680,H=190,pl=46,pb=24,pt=10, max=Math.max(1,...pts.map(p=>Math.max(p.v,p.m||0)))*1.1;
   const bw=(W-pl)/pts.length, y=v=>pt+(H-pt-pb)*(1-v/max);
   const ticks=[0,.5,1].map(f=>max/1.1*f);
-  let g=ticks.map(t=>`<line x1="${pl}" x2="${W}" y1="${y(t)}" y2="${y(t)}" style="stroke:var(--line)"/><text x="${pl-6}" y="${y(t)+4}" style="fill:var(--ink3)" font-size="10" text-anchor="end">${fmt(t)}</text>`).join('');
+  let g=ticks.map(t=>`<line x1="${pl}" x2="${W}" y1="${y(t)}" y2="${y(t)}" style="stroke:var(--line)"/><text x="${pl-6}" y="${y(t)+4}" style="fill:var(--ink3)" font-size="10" text-anchor="end">${fmtTxt(t)}</text>`).join('');
   g+=pts.map((p,i)=>{const x=pl+i*bw+bw*.22,w=bw*.56, top=y(p.v), h=Math.max(0,H-pb-top), r=Math.min(4,h);
-    return `<g data-t="${lblYM(p.s)}: ${fmt(p.v)} views${p.m?' · meta '+fmt(p.m):''}${p.part?' (parcial)':''}" class="hv">
+    return `<g data-t="${lblYM(p.s)}: ${nf(Math.round(p.v))} views${p.m?' · meta '+nf(Math.round(p.m)):''}${p.part?' (parcial)':''}" class="hv">
       <rect x="${pl+i*bw}" y="${pt}" width="${bw}" height="${H-pt-pb}" fill="transparent"/>
       <path d="M${x},${H-pb} V${top+r} q0,-${r} ${r},-${r} H${x+w-r} q${r},0 ${r},${r} V${H-pb} Z" fill="${C[conta].cor}" opacity="${p.part?.55:1}"/>
       ${p.m?`<line x1="${x-4}" x2="${x+w+4}" y1="${y(p.m)}" y2="${y(p.m)}" style="stroke:var(--ink)" stroke-width="2"/>`:''}
@@ -692,6 +719,10 @@ function mediasBox(id){
 }
 function closeD(){document.getElementById('dw').classList.remove('open')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
+// valor completo dos números reduzidos (ex.: 791 mil → 791.282)
+(()=>{const tip=()=>document.getElementById('tip');
+  document.addEventListener('mouseover',e=>{const n=e.target.closest&&e.target.closest('[data-full]');if(!n)return;const t=tip();t.textContent=n.dataset.full;t.style.display='block';const b=n.getBoundingClientRect();t.style.left=(b.left)+'px';t.style.top=(b.top-34)+'px'});
+  document.addEventListener('mouseout',e=>{const n=e.target.closest&&e.target.closest('[data-full]');if(n&&!n.contains(e.relatedTarget))tip().style.display='none'});})();
 function bindTips(){const tip=document.getElementById('tip');
   document.querySelectorAll('.hv').forEach(g=>{g.onmousemove=e=>{tip.style.display='block';tip.textContent=g.dataset.t;tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY-30)+'px'};g.onmouseleave=()=>tip.style.display='none'});}
 function setTheme(m){document.documentElement.dataset.theme=m;document.getElementById('thDark').classList.toggle('on',m==='dark');document.getElementById('thLight').classList.toggle('on',m==='light');try{localStorage.setItem('painelTemaB',m)}catch(e){}}
@@ -748,6 +779,8 @@ async function carregar(forcar){
     if (r.status === 401) { mostrarLogin(); return; }
     if (!r.ok || !J || !Array.isArray(J.contas)) throw new Error((J && J.erro) || `O servidor respondeu ${r.status}.`);
     DATA = limpar(J);
+    // marcas em ordem alfabética (pedido da usuária, 11/12/2026: ainda não há prioridade entre elas)
+    DATA.contas.sort((x, y) => String(x.nome).localeCompare(String(y.nome), 'pt-BR', { sensitivity: 'base' }));
     C = Object.fromEntries(DATA.contas.map(c => [c.id, c]));
     if (!DATA.contas.length && !DATA.falhas.length) DATA.falhas = [{ id: '_todas', texto: 'Nenhuma base foi lida.' }];
     montarMeses(); render();
