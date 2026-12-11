@@ -266,6 +266,7 @@ Base: `referencia/painel_artefato_atual.html` (funções de render), com a ident
 - **Só período** (Shark, Britânia, Estácio): card mostra o período com datas com ano, dias que faltam e % do tempo.
 - **Sem meta** (Via Outlet, Guaraná): views do período e interações, com variação vs mês anterior, e **Top 3 mais engajados** do período (legenda com link ↗, interações e rede), aprovado em 11/12/2026.
 - **Números reduzidos** ("791 mil", "2,34 mi") mostram o valor completo ao passar o mouse (`fmt` → `<span data-full>`; nos gráficos SVG usar `fmtTxt`).
+- **Aviso** em itálico, sutil, abaixo do carimbo "Lido das planilhas…" (texto da usuária, 11/12/2026): "Este painel é atualizado a partir das bases de dados internas de cada cliente e podem ser diferentes do que aparece direto nas plataformas. Por isso, consulte o time de Inteligência antes de compartilhar qualquer dado com o cliente."
 - **Redes** no cabeçalho do card aparecem todas, em até 2 linhas; o nome da marca não quebra.
 - Rodapé: "N conteúdos no mês · views ▲x% vs mês ant." e "ver detalhe →".
 
