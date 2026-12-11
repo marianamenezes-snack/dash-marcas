@@ -325,8 +325,11 @@ body.pede-login .wrap,body.pede-login .tip{display:none}
 a.t3:hover .t3t{text-decoration:underline;text-underline-offset:3px}
 a.t3 .t3t:after{content:' ↗';color:var(--ink3)}
 .t3v{text-align:right;white-space:nowrap}.t3v b{font-family:'Inter Tight';font-weight:800}.t3v small{display:block;font-size:10.5px;color:var(--ink3)}
-/* aviso sutil sob o carimbo (11/12/2026) */
-.sub .aviso{order:9;flex-basis:100%;margin:2px 0 0;font-family:Inter,sans-serif;font-style:italic;font-size:12px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+/* 11/12/2026: carimbo em cima; aviso numa pílula amarela sutil; legenda das cores à esquerda, com título */
+.sub #stamp{flex-basis:100%}
+.sub .aviso{order:2;display:inline-block;margin:0;padding:5px 14px;border-radius:999px;background:color-mix(in srgb,#F0D20A 22%,var(--panel));border:1px solid color-mix(in srgb,#F0D20A 45%,transparent);font-family:Inter,sans-serif;font-style:normal;font-size:11.5px;line-height:1.45;letter-spacing:0;text-transform:none;color:var(--ink2)}
+.sub .legend{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.legend .lgt{font-weight:600;color:var(--ink2)}
 /* texto explicando o que entra na meta do período (11/12/2026) */
 .obsmeta{margin:8px 2px 0;font-style:italic;font-size:12.5px;line-height:1.5;color:var(--ink3)}
 /* top 5 creators: colunas mais justas (11/12/2026) */
@@ -360,9 +363,9 @@ a.t3 .t3t:after{content:' ↗';color:var(--ink3)}
     <div class="theme" role="group" aria-label="Tema"><button id="thDark" title="Versão escura" onclick="setTheme('dark')">☾</button><button id="thLight" title="Versão clara" onclick="setTheme('light')">☀</button></div>
   </header>
   <div class="sub">
-    <span id="stamp">Lendo as planilhas ao vivo…</span><span class="sp"></span>
+    <span id="stamp">Lendo as planilhas ao vivo…</span>
     <p class="aviso">Este painel é atualizado a partir das bases de dados internas de cada cliente e podem ser diferentes do que aparece direto nas plataformas. Por isso, consulte o time de Inteligência antes de compartilhar qualquer dado com o cliente.</p>
-    <div class="legend"><span><i class="dot" style="background:var(--good)"></i>100% ou mais</span><span><i class="dot" style="background:var(--warn)"></i>85–99%</span><span><i class="dot" style="background:var(--bad)"></i>abaixo de 85%</span><span><i class="dot" style="background:var(--none)"></i>sem meta</span></div>
+    <div class="legend"><b class="lgt">Cor das metas · ritmo até hoje:</b><span><i class="dot" style="background:var(--good)"></i>100% ou mais</span><span><i class="dot" style="background:var(--warn)"></i>85–99%</span><span><i class="dot" style="background:var(--bad)"></i>abaixo de 85%</span><span><i class="dot" style="background:var(--none)"></i>sem meta</span></div>
   </div>
 
   <div class="cards" id="cards"><div class="card carga" style="--c:var(--accent)"><div class="chead">Carregando…</div><div class="mblk"><p class="ftxt" id="carga">Lendo as bases no Google Planilhas…</p></div></div></div>
