@@ -121,6 +121,7 @@ export function planilhasFalsas(){
         ['Data', 'Plataforma', 'Formato da campanha', 'Editoria', 'Nome da Campanha', 'Nome Influenciador Principal', 'Legenda/Caption', 'Link do Post',
           'Visualizações Totais', 'Engajamento Total', 'Investimento de mídia', 'Novos Seguidores'],
         [S('2026-11-03'), 'TikTok', '', '', 'Campanha X', 'Joana', 'Poupança', 'https://www.tiktok.com/@ctt/video/2', 1000, 20, 50, 4],
+        [S('2026-11-04'), 'Youtube', '', '', 'Campanha X', 'Joana', 'Vídeo do YouTube', 'https://www.youtube.com/watch?v=ccccccccccc', 500, 5, 0, 1],
       ] },
       'Meta Banco CTT | Superação': { linhas: [
         ['Métrica', 'Meta Projeto', 'Atingido', '%'],

@@ -414,9 +414,10 @@ const st=p=> p==null?'var(--none)': p>=1?'var(--good)': p>=.85?'var(--warn)':'va
 function dl(v){ if(v==null||!isFinite(v)) return '<span class="na">—</span>'; const s=v>=0?'▲':'▼'; return `<span class="${v>=0?'up':'dn'}">${s} ${nf(Math.abs(v)*100,0)}%</span>`; }
 const HOJE=(()=>{const s=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo'}).format(new Date()).slice(0,10);return new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))})();
 const diasDesde=s=>!s?null:Math.round((HOJE-new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)))/864e5);
-const fresh=n=> n==null?'var(--none)': n<=2?'var(--good)': n<=5?'var(--warn)':'var(--bad)';
+// verde/amarelo/vermelho pelos dias desde o último conteúdo; cada marca pode ter faixas próprias (c.frescor, ex.: CTT [31, 40])
+const fresh=(n,c)=>{const [f1,f2]=(c&&Array.isArray(c.frescor)&&c.frescor.length===2)?c.frescor:[2,5]; return n==null?'var(--none)': n<=f1?'var(--good)': n<=f2?'var(--warn)':'var(--bad)';};
 const dtBR=s=>!s||String(s).length<10?'—':s.slice(8,10)+'/'+s.slice(5,7)+(s.length>10?' '+s.slice(11,16):'');
-function updLine(c){const n=diasDesde(c.corte);return `<div class="upd"><span><i class="dot" style="background:${fresh(n)}"></i>${n==null?'Sem conteúdo publicado na base':`Conteúdo até <b>${dtBR(c.corte)}</b> · ${n===0?'hoje':n===1?'há 1 dia':'há '+n+' dias'}`}</span><span>Planilha alterada ${dtBR(c.drive_mod)}</span></div>`}
+function updLine(c){const n=diasDesde(c.corte);return `<div class="upd"><span><i class="dot" style="background:${fresh(n,c)}"></i>${n==null?'Sem conteúdo publicado na base':`Conteúdo até <b>${dtBR(c.corte)}</b> · ${n===0?'hoje':n===1?'há 1 dia':'há '+n+' dias'}`}</span><span>Planilha alterada ${dtBR(c.drive_mod)}</span></div>`}
 const ANO=p=>String(p).length===4;
 const lblP=p=>ANO(p)?p:MNL[+p.slice(5)-1];
 const noP=p=>ANO(p)?'no ano':'no mês';
@@ -565,7 +566,7 @@ function render(){
   window._R=Object.fromEntries(R.map(r=>[r.conta,r]));
   document.getElementById('mesPill').textContent=ANO(mes)?'ANO '+mes:MNL[+mes.slice(5)-1].toUpperCase()+' '+mes.slice(0,4);
   const _lido=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(DATA.lidoEm||Date.now())).replace(',','');
-  document.getElementById('stamp').innerHTML=(DATA.retrato?'Números da última leitura das planilhas, em '+_lido:'Lido das planilhas em '+_lido)+' · conteúdo até: '+DATA.contas.map(c=>`<span style="white-space:nowrap"><i class="dot" style="background:${fresh(diasDesde(c.corte))}"></i>${c.nome.split(' ·')[0]} ${dtBR(c.corte)}</span>`).join(' · ');
+  document.getElementById('stamp').innerHTML=(DATA.retrato?'Números da última leitura das planilhas, em '+_lido:'Lido das planilhas em '+_lido)+' · conteúdo até: '+DATA.contas.map(c=>`<span style="white-space:nowrap"><i class="dot" style="background:${fresh(diasDesde(c.corte),c)}"></i>${c.nome.split(' ·')[0]} ${dtBR(c.corte)}</span>`).join(' · ');
   document.getElementById('cards').innerHTML=R.map(card).join('')+(DATA.falhas||[]).map(f=>`<div class="card falha" style="--c:${PAL[f.id]||'var(--ink3)'}"><div class="chead">${f.id!=='_todas'?`<span class="badge">${SIGLAS[f.id]}</span>${NOMES[f.id]}`:'Painel de Marcas'}</div><div class="mblk"><div class="mhead"><span>Não foi possível ler</span></div><p class="ftxt">${f.texto}</p></div></div>`).join('');
   const chip=(p,a)=>p==null?'<td class="na">sem meta</td>':`<td><span class="chip" style="background:color-mix(in srgb, ${st(p)} 18%, transparent);color:${st(p)}" title="ritmo ${pc(p)}">${pc(a)}</span><small>(ritmo ${pc(p)})</small></td>`;
   const tipo={mensal:'Mensal',projeto:'Do projeto',nenhuma:'Sem meta'};
@@ -582,7 +583,7 @@ function render(){
       <td class="sep" title="${c.periodo}">${P?'Período':r.views.meta!=null?(r.proj?'Mensal + período':'Mensal'):'Sem meta'}<small>${P?k.nome+' · até '+dtBR(P.fim):(r.views.meta!=null?'views '+noP(mes)+(r.proj?' · período no detalhe':''):'—')}</small></td>${kp}
       <td class="sep">${fmt(v.real)}</td><td>${dl(v.vsPrev)}</td><td>${fmt(r.eng.real)}<small>${r.tx!=null?pc(r.tx,2)+' taxa':''}</small></td><td>${r.nPub}<small>${dl(r.nPrev?r.nPub/r.nPrev-1:null)}</small></td>
       <td class="sep">${money(r.invest,c.moeda)}<small>${r.investPlan?(r.ano?'soma do plano mensal':'plano mensal'):(r.invest!=null?'somado da base':'')}</small></td>
-      <td>conteúdo até <b style="color:${fresh(diasDesde(c.corte))}">${dtBR(c.corte)}</b><small>planilha ${dtBR(c.drive_mod)}</small></td></tr>`}).join('')+'</tbody>';
+      <td>conteúdo até <b style="color:${fresh(diasDesde(c.corte),c)}">${dtBR(c.corte)}</b><small>planilha ${dtBR(c.drive_mod)}</small></td></tr>`}).join('')+'</tbody>';
   document.getElementById('issues').innerHTML=DATA.issues.map(i=>`<li><span class="lvl ${i.nivel}">${i.nivel}</span><b>${C[i.conta].nome}</b>: ${i.texto}</li>`).join('');
 }
 
@@ -652,7 +653,7 @@ function openD(id){
   document.getElementById('drawer').innerHTML=`
    <div class="dh"><span class="badge" style="--c:${c.cor};background:${c.cor}">${c.sigla}</span><h3>${c.nome}</h3><button class="btn" onclick="closeD()">Fechar</button></div>
    <div style="font-size:12px;color:var(--ink3)">${c.periodo} · ${ANO(mes)?'ano '+mes+' (até hoje)':MNL[+mes.slice(5)-1]+' '+mes.slice(0,4)}<br>Fonte: ${c.fonte}</div>
-   <div class="lab">Atualização</div><div class="chart"><div class="kv"><span>Último conteúdo publicado na base</span><b style="color:${fresh(diasDesde(c.corte))}">${dtBR(c.corte)} · há ${diasDesde(c.corte)} dia${diasDesde(c.corte)===1?'':'s'}</b></div><div class="kv"><span>Última alteração da planilha no Drive</span><b>${dtBR(c.drive_mod)}</b></div>${r.proj?`<div class="kv"><span>Meta do projeto atualizada em</span><b>${r.proj.atualizado?dtBR(r.proj.atualizado):'—'}</b></div>`:''}<div class="kv sm" style="justify-content:flex-start;text-align:left">${c.nota}</div>${c.base_url?`<div class="kv vbrow"><span>Base de dados</span><a class="vb" href="${c.base_url}" target="_blank" rel="noopener noreferrer">Ver base <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div>`:''}</div>
+   <div class="lab">Atualização</div><div class="chart"><div class="kv"><span>Último conteúdo publicado na base</span><b style="color:${fresh(diasDesde(c.corte),c)}">${dtBR(c.corte)} · há ${diasDesde(c.corte)} dia${diasDesde(c.corte)===1?'':'s'}</b></div><div class="kv"><span>Última alteração da planilha no Drive</span><b>${dtBR(c.drive_mod)}</b></div>${r.proj?`<div class="kv"><span>Meta do projeto atualizada em</span><b>${r.proj.atualizado?dtBR(r.proj.atualizado):'—'}</b></div>`:''}<div class="kv sm" style="justify-content:flex-start;text-align:left">${c.nota}</div>${c.base_url?`<div class="kv vbrow"><span>Base de dados</span><a class="vb" href="${c.base_url}" target="_blank" rel="noopener noreferrer">Ver base <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div>`:''}</div>
    ${r.proj&&r.views.meta==null?`<div class="lab">Metas do período (acumulado) · ${dtBR(r.proj.ini)}/${r.proj.ini.slice(2,4)} a ${dtBR(r.proj.fim)}/${r.proj.fim.slice(2,4)}</div><div class="kgrid">${r.proj.kpis.map(k=>projBox(k,r.proj)).join('')}</div>${r.proj.obs?`<p class="obsmeta">${r.proj.obs}</p>`:''}`:''}
    <div class="lab">${r.views.meta!=null?(r.ano?'Metas do ano (soma das metas mensais)':'Metas do mês'):'Conteúdo '+noP(mes)+' (base)'}</div>
    <div class="kgrid">${kpiBox('Views totais',r.views,r)}${kpiBox('Engajamento',r.eng,r)}

@@ -102,6 +102,9 @@ test('CTT: metas do período da aba (superação + base), mensais do CONFIG, ale
   assert.equal(r.editoria, 'Campanha X');
   assert.ok(J.issues.some(i => i.conta === 'ctt' && /difere da soma/.test(i.texto)));
   assert.equal(c.meta_plat, 'TikTok');   // metas do CTT só com TikTok (11/12/2026)
+  // CTT só TikTok: o vídeo de YouTube da base fica de fora; bolinha com faixas próprias (base mensal)
+  assert.deepEqual([...new Set(J.rows.filter(x => x.conta === 'ctt').map(x => x.plat))], ['TikTok']);
+  assert.deepEqual(c.frescor, [31, 40]);
 });
 
 test('Britânia e Estácio: atingido da aba, nomes ajustados, link montado pelo código', async () => {
