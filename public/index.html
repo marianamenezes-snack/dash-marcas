@@ -778,7 +778,7 @@ document.getElementById('formLogin').addEventListener('submit', async ev => {
   if (!campo.value) { erro.textContent = 'Digite a senha.'; return; }
   btn.disabled = true; btn.textContent = 'Entrando…'; erro.textContent = '';
   try {
-    const r = await fetch('/api/login', { method: 'POST', credentials: 'same-origin', cache: 'no-store',
+    const r = await fetch('/api/sessao', { method: 'POST', credentials: 'same-origin', cache: 'no-store',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ senha: campo.value }) });
     let J = null; try { J = await r.json(); } catch (e) {}
     if (!r.ok) { erro.textContent = (J && J.erro) || 'Não deu para entrar agora.'; campo.select(); return; }
@@ -793,7 +793,7 @@ document.getElementById('formLogin').addEventListener('submit', async ev => {
   }
 });
 document.getElementById('btnSair').addEventListener('click', async () => {
-  try { await fetch('/api/login', { method: 'DELETE', credentials: 'same-origin', cache: 'no-store' }); } catch (e) {}
+  try { await fetch('/api/sessao', { method: 'DELETE', credentials: 'same-origin', cache: 'no-store' }); } catch (e) {}
   closeD();
   document.getElementById('cards').innerHTML = ''; document.getElementById('tbl').innerHTML = ''; document.getElementById('issues').innerHTML = '';
   mostrarLogin();

@@ -1,6 +1,6 @@
-/* POST /api/login { senha } → cookie de sessão (30 dias)
-   GET  /api/login           → { logado: true|false } (a página usa para decidir se mostra a tela de login)
-   DELETE /api/login         → sai */
+/* POST /api/sessao { senha } → cookie de sessão (30 dias)
+   GET  /api/sessao          → { logado: true|false } (a página usa para decidir se mostra a tela de login)
+   DELETE /api/sessao        → sai */
 import { configurado, cookieSair, cookieSessao, podeTentar, senhaConfere, sessaoValida } from '../lib/auth.js';
 
 function corpo(req){

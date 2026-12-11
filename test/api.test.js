@@ -7,7 +7,7 @@ process.env.APP_PASSWORD = SENHA;
 process.env.SESSION_SECRET = 'x'.repeat(48);
 
 const { default: dados } = await import('../api/dados.js');
-const { default: login } = await import('../api/login.js');
+const { default: login } = await import('../api/sessao.js');
 
 function resFalso(){
   return { h: {}, code: 0, body: null,
@@ -60,7 +60,7 @@ test('com sessão e sem credenciais do Google, /api/dados responde JSON com as 9
   assert.match(res.body.falhas[0].texto, /Credenciais do Google não configuradas/);
 });
 
-test('GET /api/login diz se está logado; DELETE apaga o cookie', async () => {
+test('GET /api/sessao diz se está logado; DELETE apaga o cookie', async () => {
   const cookie = cookieDe(await entrar(SENHA, '4.4.4.4'));
   const r1 = resFalso(); await login({ method: 'GET', headers: { cookie } }, r1);
   assert.deepEqual(r1.body, { logado: true });

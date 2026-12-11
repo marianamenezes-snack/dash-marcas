@@ -52,7 +52,7 @@ painel-de-marcas/
 │  └─ index.html          ← visual aprovado; busca /api/dados ao carregar
 ├─ api/
 │  ├─ dados.js            ← função Node: lê as 9 planilhas, consolida e devolve JSON (só com sessão)
-│  └─ login.js            ← POST entra (cookie de 30 dias), GET diz se está logado, DELETE sai
+│  └─ sessao.js           ← POST entra (cookie de 30 dias), GET diz se está logado, DELETE sai
 ├─ lib/
 │  ├─ auth.js             ← senha do painel: confere APP_PASSWORD, assina/valida o cookie com SESSION_SECRET
 │  ├─ google.js           ← autenticação da conta de serviço (Sheets + Drive, só leitura)
@@ -84,8 +84,9 @@ painel-de-marcas/
 ### 2.2 Acesso
 - **Tela de login** (desde 10/12/2026, pedido da usuária; mesmo modelo do Ranking de Creators):
   - a página (`public/index.html`) não tem dados; ela chama `/api/dados`, que responde **401** sem sessão, e aí a página mostra a tela de login;
-  - `POST /api/login { senha }` compara com `APP_PASSWORD` (HMAC, tempo constante) e devolve o cookie `dm_sess` (HttpOnly, Secure, SameSite=Strict, 30 dias) assinado com `SESSION_SECRET`;
+  - `POST /api/sessao { senha }` compara com `APP_PASSWORD` (HMAC, tempo constante) e devolve o cookie `dm_sess` (HttpOnly, Secure, SameSite=Strict, 30 dias) assinado com `SESSION_SECRET`;
   - até 8 tentativas por minuto por IP; botão **Sair** no cabeçalho;
+  - o endereço é `/api/sessao` (e não `/api/login`) porque o login com e-mail que fica na frente de dash-marcas.snackcontent.com usa `/api/login`; os dois não podem ter o mesmo caminho (11/12/2026);
   - **falha segura:** sem `APP_PASSWORD` ou `SESSION_SECRET` (32+ caracteres) a API fica fechada para todos.
   - Para trocar a senha: mudar `APP_PASSWORD` na Vercel e fazer redeploy. Para derrubar todas as sessões: trocar `SESSION_SECRET`.
 - Cabeçalhos (em `vercel.json`): `X-Robots-Tag: noindex`, `Cache-Control: private, no-store`, CSP só com o próprio site.
@@ -284,7 +285,7 @@ Base: `referencia/painel_artefato_atual.html` (funções de render), com a ident
 4. `lib/consolidar.js`: portar `SPECS` de `referencia/consolidacao_referencia.js` (funções `lerBase`, `addRow`, `tabMetaProjeto`, `specPT`, regras de alerta). Trocar o `pedir(...)`/conector do Claude por chamadas à API do Google. Ler as 9 bases **em paralelo**; falha numa base vai para `falhas`.
 5. `api/dados.js`: monta o JSON da seção 5 com cache de 10 min e `?atualizar=1`.
 6. `public/index.html`: a partir de `referencia/painel_artefato_atual.html`, **remover** tudo que é do Claude (`claude.use`, conector, retrato em `db`, `user`) e trocar por `fetch('/api/dados')`, com estado "Carregando…", erro com botão "Tentar de novo" e botão "Atualizar dados" → `/api/dados?atualizar=1`. Manter CSS e funções de render idênticos.
-7. Login: `lib/auth.js` + `api/login.js` + tela de login no `index.html` (10/12/2026). Sem `middleware.js`.
+7. Login: `lib/auth.js` + `api/sessao.js` + tela de login no `index.html` (10/12/2026). Sem `middleware.js`.
 8. Testes (seção 9): `npm test`. Números ao vivo: `npm run conferir` (precisa de `.env.local`).
 9. Rodar local com `vercel dev`, conferir com o usuário, depois `vercel --prod`. Configurar as variáveis de ambiente na Vercel **antes** do deploy.
 10. Entregar ao usuário: a URL e como dar acesso a uma planilha nova (compartilhar com o e-mail da conta de serviço).
