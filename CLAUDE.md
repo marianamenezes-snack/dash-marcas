@@ -134,7 +134,7 @@ Ordem de exibição = **alfabética pelo nome** (pedido da usuária, 11/12/2026,
 | Fula | **Atualizado em 07/12/26 pela usuária:** período 14.048.780 views · 50.824 interações. Mensais: 2.341.463 views e 8.471 interações, **em todos os meses** | 01/08/26 → 31/03/27 | Tudo no CONFIG (`meta_mes_views`/`meta_mes_eng` passam na frente da aba `meta | atualizado dia …`, que estava com 1.538.462 / 3.826). Investimento mensal € 1.440 |
 | Oliveira da Serra | **Atualizado em 07/12/26 pela usuária:** período 6.923.077 views · 24.923 interações. Mensais: 1.153.846 views e 4.154 interações, **em todos os meses** | 01/09/26 → 31/03/27 | Tudo no CONFIG, como na Fula (a aba tinha 2.870 / 5.143 de interações e 30.857 no período). Investimento mensal € 1.080 |
 | BIC | Mensais por plataforma (Todas/YouTube/Instagram/TikTok) × (views totais, orgânicas, pagas) × mai–dez/26 | mai–dez/26 | Aba `META` |
-| Banco CTT | Mensais de superação: 1.227.400 views · 3.760 eng. · 296 seguidores · taxa 0,3% (jan/26–jan/27). Período (superação): 13,5M views · 41.300 eng. · 3.200 seg., com "meta base" ao lado | 01/01/26 → 31/01/27 | Mensais no CONFIG. Período: aba `Meta Banco CTT` (Meta Projeto / **Atingido do time**) |
+| Banco CTT | **Só TikTok** (pedido da usuária, 11/12/2026: a base também tem vídeos de YouTube em jul–ago/26, que ficam fora das metas; `meta_plat: 'TikTok'` na conta, e a página filtra realizado, ritmo e taxa por essa rede). Mensais de superação: 1.227.400 views · 3.760 eng. · 296 seguidores · taxa 0,3% (jan/26–jan/27). Período (superação): 13,5M views · 41.300 eng. · 3.200 seg., com "meta base" ao lado | 01/01/26 → 31/01/27 | Mensais no CONFIG. Período: aba `Meta Banco CTT` (Meta Projeto / **Atingido do time**) |
 | Via Outlet | Sem meta | — | — |
 | Britânia | 6 KPIs: view total 37,2M · eng. total 272,2 mil · inscritos 14,2 mil · view VOD 5,1M · view orgânico 370 mil · eng. orgânico 12,2 mil | 01/01/26 → 31/12/26 (corrigido em 11/12/2026 a pedido da usuária, igual à aba: "janeiro a dezembro/26, 12 meses"; antes ia até 31/01/27) | Aba `Metas | Britânia` (A1:J30), tabela **"Metas Anuais 2026 (Resultados 2025+2026)"** nas colunas G:J: atingido = o que os conteúdos de **2025 e 2026** renderam **em 2026**, mídia e orgânico (pedido da usuária, 11/12/2026). Linhas sem atingido ficam de fora. No detalhe, abaixo de "Metas do período", aparece em itálico o texto que explica isso (`projeto.obs`). Se essa tabela sumir, usa a de A:D (só conteúdos de 2026) e gera alerta |
 | Estácio | Só orgânicas: 165.840 views · 4.992 interações | 01/05/26 → 30/04/27 | Aba `Meta | Estácio` (**Atingido do time**) |
@@ -202,7 +202,7 @@ export const CONFIG = {
 - linhas com views e sem data (BIC);
 - conteúdos publicados desde 01/10/26 sem link (listar até 4: "dd/mm título");
 - Shark: vídeos "Publicado" com data futura;
-- CTT: atingido de views da aba difere > 2% da soma da base de 2026;
+- CTT: atingido de views da aba difere > 2% da soma do **TikTok** na base de 2026;
 - Shark: soma das impressões lineares difere > 2% do atingido da aba META;
 - Guaraná: "sem meta registrada na base" (nível alto).
 

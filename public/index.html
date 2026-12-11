@@ -437,22 +437,24 @@ function calc(conta,mes){
   const [y,m]=mes.split('-').map(Number), D=dim(y,m), d=corteDia(conta,mes);
   const rs=rowsOf(conta,mes,d), pub=rs.filter(r=>r.status==='publicado');
   const prev=prevYM(mes), [py,pm]=prev.split('-').map(Number);
-  const pd=Math.min(d, dim(py,pm), corteDia(conta,prev)), prs=rowsOf(conta,prev,pd).filter(r=>r.status==='publicado');
+  const pd=Math.min(d, dim(py,pm), corteDia(conta,prev)), prsT=rowsOf(conta,prev,pd).filter(r=>r.status==='publicado');
+  // metas de uma rede só (CTT: só TikTok, 11/12/2026): realizado, ritmo e taxa usam só essa rede
+  const mp=C[conta].meta_plat, pubM=mp?pub.filter(r=>r.plat===mp):pub, prs=mp?prsT.filter(r=>r.plat===mp):prsT;
   const all=rowsOf(conta,mes,null);
   const k=(key,metaKey)=>{
-    const real=sum(pub,key), mt=metaKey?meta(conta,mes,metaKey):null;
+    const real=sum(pubM,key), mt=metaKey?meta(conta,mes,metaKey):null;
     const esp=mt!=null&&d?mt*d/D:null, pace=esp?real/esp:null;
     const proj=d?real/d*D:null, falta=mt!=null?Math.max(0,mt-real):null, rest=D-d;
     const pv=sum(prs,key);
     return {real,meta:mt,esp,pace,proj,falta,precisa: falta&&rest>0?falta/rest:null,ritmo:d?real/d:null, vsPrev: pv?real/pv-1:null, prev:pv, atingido: mt?real/mt:null};
   };
   const views=k('views','views'), eng=k('eng','eng'), seg=k('seg','seg');
-  const tm=meta(conta,mes,'taxa'), tr=txDe(pub), tpv=txDe(prs);
+  const tm=meta(conta,mes,'taxa'), tr=txDe(pubM), tpv=txDe(prs);
   const taxa={real:tr,meta:tm,pace:tm&&tr!=null?tr/tm:null,vsPrev:tr!=null&&tpv?tr/tpv-1:null};
   const vp=sumN(pub,'vpago'), vo=sumN(pub,'vorg');
   return {conta,mes,D,d,pub,all,views,eng,seg,taxa,vpago:k('vpago','vpago'),vorg:k('vorg','vorg'),
-    shPago: vp!=null&&views.real? vp/views.real:null, tx: tr, engTx: sum(comV(pub),'eng'),
-    nPub:pub.length, nPrev:prs.length, nCal: all.filter(r=>r.status==='planejado').length,
+    shPago: vp!=null&&views.real? vp/views.real:null, tx: tr, engTx: sum(comV(pubM),'eng'),
+    nPub:pub.length, nPrev:prsT.length, nCal: all.filter(r=>r.status==='planejado').length,
     invest: C[conta].invest_mes ?? sumN(pub,'invest'), investPlan: !!C[conta].invest_mes, proj: projeto(C[conta])};
 }
 
@@ -466,11 +468,11 @@ function calcAno(conta,ano){
     return {real,meta:mt,esp,pace,proj:mt!=null&&esp?real+(mt-esp)*(pace||0):(d?real/d*D:null),falta,precisa:falta&&rest>0?falta/rest:null,
       ritmo:d?real/d:null,vsPrev:null,prev:null,atingido:mt?real/mt:null}};
   const views=agg('views'), eng=agg('eng'), seg=agg('seg'), tms=Rm.map(r=>r.taxa.meta).filter(x=>x!=null);
-  const pub=Rm.flatMap(r=>r.pub), tm=tms.length?tms.reduce((a,b)=>a+b,0)/tms.length:null, tr=txDe(pub);
+  const pub=Rm.flatMap(r=>r.pub), mp=C[conta].meta_plat, pubM=mp?pub.filter(r=>r.plat===mp):pub, tm=tms.length?tms.reduce((a,b)=>a+b,0)/tms.length:null, tr=txDe(pubM);
   const all=Rm.flatMap(r=>r.all), vp=sumN(pub,'vpago'), vo=sumN(pub,'vorg');
   const inv=Rm.filter(r=>r.d>0&&r.pub.length).map(r=>r.invest).filter(x=>x!=null);
   return {conta,mes:ano,ano:true,D,d,pub,all,views,eng,seg,taxa:{real:tr,meta:tm,pace:tm&&tr!=null?tr/tm:null,vsPrev:null},
-    vpago:agg('vpago'),vorg:agg('vorg'),shPago:vp!=null&&views.real?vp/views.real:null,tx:tr,engTx:sum(comV(pub),'eng'),
+    vpago:agg('vpago'),vorg:agg('vorg'),shPago:vp!=null&&views.real?vp/views.real:null,tx:tr,engTx:sum(comV(pubM),'eng'),
     nPub:pub.length,nPrev:0,nCal:all.filter(r=>r.status==='planejado').length,mesesAtivos:Rm.filter(r=>r.d>0).length,
     invest:inv.length?inv.reduce((a,b)=>a+b,0):null,investPlan:!!C[conta].invest_mes,proj:projeto(C[conta])};
 }
@@ -538,7 +540,7 @@ function card(r){
   if(ml.length){
     const paces=ml.map(([,o])=>o.pace).concat(r.taxa.meta!=null&&r.taxa.real!=null?[r.taxa.pace]:[]);
     blocos+=`<div class="mblk"><div class="mhead"><span>${r.ano?'Meta do ano · '+r.mes:'Meta do mês · '+lblP(r.mes)}</span><span>${placar(paces.filter(x=>x!=null))}</span></div>
-     <div class="mper">${r.ano?'soma das metas mensais · ':''}dia ${r.d} de ${r.D} · ${pc(r.D?r.d/r.D:null)} do ${r.ano?'ano':'mês'}${r.d<r.D&&diasDesde(c.corte)>0?` · base até ${dtBR(c.corte)}`:''}</div>
+     <div class="mper">${c.meta_plat?`metas só ${c.meta_plat} · `:''}${r.ano?'soma das metas mensais · ':''}dia ${r.d} de ${r.D} · ${pc(r.D?r.d/r.D:null)} do ${r.ano?'ano':'mês'}${r.d<r.D&&diasDesde(c.corte)>0?` · base até ${dtBR(c.corte)}`:''}</div>
      ${hd}${ml.map(([n,o])=>row(n,o.real,o.meta,o.atingido,o.meta?o.esp/o.meta:r.d/r.D,r.d?o.pace:null)).join('')}
      ${r.taxa.meta!=null?row('Taxa de eng.',r.taxa.real,r.taxa.meta,Math.min(1,r.taxa.pace||0),1,r.taxa.pace,x=>pc(x,2)):''}</div>`;
   }
