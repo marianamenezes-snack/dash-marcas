@@ -169,7 +169,7 @@ export const CONFIG = {
 
 **"Hoje"** = data atual no fuso `America/Sao_Paulo`. Linhas com data futura não entram.
 
-**Status "publicado"** = linha com views > 0. Linhas futuras ou sem números ficam "planejado" e não entram no realizado. Shark Tank: só linhas com Status = "Publicado".
+**Status "publicado"** = linha com views > 0 **ou** interações > 0 (desde 11/12/2026: no Guaraná, posts de imagem/carrossel do Instagram vêm só com engajamento, sem views, e ficavam fora do realizado). Linhas futuras ou sem números ficam "planejado" e não entram no realizado. Shark Tank: só linhas com Status = "Publicado".
 
 **Corte** de cada conta = data do último conteúdo publicado na base, **ou** a data no nome da aba de dados quando ela tiver ("dados | atualizado dia 16/11" → 16/11; aceitar também "dia 1611"). Usam o nome da aba: Fula, Oliveira da Serra, Shark Tank. Ano: o mais recente que não passe de hoje.
 

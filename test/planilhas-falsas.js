@@ -168,6 +168,7 @@ export function planilhasFalsas(){
           'Visualizações Totais', 'Engajamento Total', 'Visualizações Orgânicas', 'Engajamento Orgânico'],
         [S('2025-12-30'), 'Instagram', 'Reels', 'Verão', 'X', 'Antigo', '', 100, 1, 100, 1],
         [S('2026-11-25'), 'TikTok', 'Vídeo', 'Fibras', 'Y', '<img src=x onerror=alert(1)> "aspas"\ne quebra', 'javascript:alert(1)', 7000, 70, 7000, 70],
+        [S('2026-11-26'), 'Instagram', 'Carrossel', 'Fibras', 'Z', 'Post só com engajamento', 'https://instagram.com/p/x', '', 500, '', ''],
       ] },
     },
   };

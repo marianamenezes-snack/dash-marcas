@@ -116,7 +116,12 @@ test('Britânia e Estácio: atingido da aba, nomes ajustados, link montado pelo 
 test('Guaraná: aba BASE exata, só 2026, sem meta (alerta alto)', async () => {
   const J = await rodar();
   const rs = J.rows.filter(r => r.conta === 'gua');
-  assert.equal(rs.length, 1);
+  assert.equal(rs.length, 2);
+  // post de imagem do Instagram: sem views, com interações → conta como publicado (11/12/2026)
+  const img = rs.find(r => r.titulo === 'Post só com engajamento');
+  assert.equal(img.status, 'publicado');
+  assert.equal(img.views, 0);
+  assert.equal(img.eng, 500);
   assert.equal(conta(J, 'gua').tipo_meta, 'nenhuma');
   assert.ok(J.issues.some(i => i.conta === 'gua' && i.nivel === 'alto'));
 });
