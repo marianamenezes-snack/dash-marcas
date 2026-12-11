@@ -327,6 +327,8 @@ a.t3 .t3t:after{content:' ↗';color:var(--ink3)}
 .t3v{text-align:right;white-space:nowrap}.t3v b{font-family:'Inter Tight';font-weight:800}.t3v small{display:block;font-size:10.5px;color:var(--ink3)}
 /* aviso sutil sob o carimbo (11/12/2026) */
 .sub .aviso{order:9;flex-basis:100%;margin:2px 0 0;font-family:Inter,sans-serif;font-style:italic;font-size:12px;letter-spacing:0;text-transform:none;color:var(--ink3)}
+/* texto explicando o que entra na meta do período (11/12/2026) */
+.obsmeta{margin:8px 2px 0;font-style:italic;font-size:12.5px;line-height:1.5;color:var(--ink3)}
 </style>
 </head>
 <body>
@@ -486,7 +488,7 @@ function projeto(c,ref){
   const p=ref||c.projeto; if(!p) return null;
   ini=dOf(p.ini), fim=dOf(p.fim), at=dOf(p.atualizado||c.corte);
   const tot=Math.round((fim-ini)/864e5)+1, dec=Math.min(tot,Math.max(1,Math.round((at-ini)/864e5)+1)), frac=dec/tot;
-  return {frac,dec,tot,atualizado:p.atualizado,ini:p.ini,fim:p.fim,
+  return {frac,dec,tot,atualizado:p.atualizado,ini:p.ini,fim:p.fim,obs:p.obs||'',
     kpis:p.kpis.map(k=>({...k,esp:k.meta*frac,pace:k.atingido/(k.meta*frac),proj:k.atingido/frac,ating:k.atingido/k.meta,
       baseOk:k.meta_base!=null?k.atingido>=k.meta_base:null}))};
 }
@@ -646,12 +648,12 @@ function openD(id){
    <div class="dh"><span class="badge" style="--c:${c.cor};background:${c.cor}">${c.sigla}</span><h3>${c.nome}</h3><button class="btn" onclick="closeD()">Fechar</button></div>
    <div style="font-size:12px;color:var(--ink3)">${c.periodo} · ${ANO(mes)?'ano '+mes+' (até hoje)':MNL[+mes.slice(5)-1]+' '+mes.slice(0,4)}<br>Fonte: ${c.fonte}</div>
    <div class="lab">Atualização</div><div class="chart"><div class="kv"><span>Último conteúdo publicado na base</span><b style="color:${fresh(diasDesde(c.corte))}">${dtBR(c.corte)} · há ${diasDesde(c.corte)} dia${diasDesde(c.corte)===1?'':'s'}</b></div><div class="kv"><span>Última alteração da planilha no Drive</span><b>${dtBR(c.drive_mod)}</b></div>${r.proj?`<div class="kv"><span>Meta do projeto atualizada em</span><b>${r.proj.atualizado?dtBR(r.proj.atualizado):'—'}</b></div>`:''}<div class="kv sm" style="justify-content:flex-start;text-align:left">${c.nota}</div>${c.base_url?`<div class="kv vbrow"><span>Base de dados</span><a class="vb" href="${c.base_url}" target="_blank" rel="noopener noreferrer">Ver base <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div>`:''}</div>
-   ${r.proj&&r.views.meta==null?`<div class="lab">Metas do período (acumulado) · ${dtBR(r.proj.ini)}/${r.proj.ini.slice(2,4)} a ${dtBR(r.proj.fim)}/${r.proj.fim.slice(2,4)}</div><div class="kgrid">${r.proj.kpis.map(k=>projBox(k,r.proj)).join('')}</div>`:''}
+   ${r.proj&&r.views.meta==null?`<div class="lab">Metas do período (acumulado) · ${dtBR(r.proj.ini)}/${r.proj.ini.slice(2,4)} a ${dtBR(r.proj.fim)}/${r.proj.fim.slice(2,4)}</div><div class="kgrid">${r.proj.kpis.map(k=>projBox(k,r.proj)).join('')}</div>${r.proj.obs?`<p class="obsmeta">${r.proj.obs}</p>`:''}`:''}
    <div class="lab">${r.views.meta!=null?(r.ano?'Metas do ano (soma das metas mensais)':'Metas do mês'):'Conteúdo '+noP(mes)+' (base)'}</div>
    <div class="kgrid">${kpiBox('Views totais',r.views,r)}${kpiBox('Engajamento',r.eng,r)}
    ${r.seg.meta!=null?kpiBox('Seguidores',r.seg,r):''}${r.taxa.meta!=null?taxaBox(r):''}
    ${id==='bic'?kpiBox('Views de mídia',r.vpago,r)+kpiBox('Views orgânicas',r.vorg,r):''}</div>
-   ${r.proj&&r.views.meta!=null?`<div class="lab">Metas do período (acumulado) · ${dtBR(r.proj.ini)}/${r.proj.ini.slice(2,4)} a ${dtBR(r.proj.fim)}/${r.proj.fim.slice(2,4)}</div><div class="kgrid">${r.proj.kpis.map(k=>projBox(k,r.proj)).join('')}</div>`:''}
+   ${r.proj&&r.views.meta!=null?`<div class="lab">Metas do período (acumulado) · ${dtBR(r.proj.ini)}/${r.proj.ini.slice(2,4)} a ${dtBR(r.proj.fim)}/${r.proj.fim.slice(2,4)}</div><div class="kgrid">${r.proj.kpis.map(k=>projBox(k,r.proj)).join('')}</div>${r.proj.obs?`<p class="obsmeta">${r.proj.obs}</p>`:''}`:''}
    ${plat}
    <div class="lab">Histórico</div>${histChart(id,mes)}
    <div class="lab">Conteúdo</div>

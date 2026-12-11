@@ -109,6 +109,7 @@ test('Britânia e Estácio: atingido da aba, nomes ajustados, link montado pelo 
   // tabela "Resultados 2025+2026" (colunas G:J); linha sem atingido fica de fora
   assert.deepEqual(b.projeto.kpis.map(k => [k.nome, k.atingido]), [['View total', 30000000], ['Eng. orgânico', 9000]]);
   assert.equal(b.projeto.atualizado, '2026-11-21');
+  assert.match(b.projeto.obs, /2025/);
   assert.equal(J.rows.find(r => r.conta === 'brit').link, 'https://www.youtube.com/watch?v=bbbbbbbbbbb');
   const e = conta(J, 'est');
   assert.deepEqual(e.projeto.kpis.map(k => [k.nome, k.meta, k.atingido]), [['Views orgânicas', 165840, 105273], ['Interações org.', 4992, 3000]]);
