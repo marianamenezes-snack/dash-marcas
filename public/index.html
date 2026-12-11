@@ -329,6 +329,9 @@ a.t3 .t3t:after{content:' ↗';color:var(--ink3)}
 .sub .aviso{order:9;flex-basis:100%;margin:2px 0 0;font-family:Inter,sans-serif;font-style:italic;font-size:12px;letter-spacing:0;text-transform:none;color:var(--ink3)}
 /* texto explicando o que entra na meta do período (11/12/2026) */
 .obsmeta{margin:8px 2px 0;font-style:italic;font-size:12.5px;line-height:1.5;color:var(--ink3)}
+/* top 5 creators: colunas mais justas (11/12/2026) */
+.crt th,.crt td{padding-left:5px;padding-right:5px}
+.crt{font-size:12.5px}
 </style>
 </head>
 <body>
@@ -663,7 +666,7 @@ function openD(id){
    ${hbars(r.pub,'plat','Views por plataforma')}</div>
    <div class="lab labrow"><span>Top 5 conteúdos ${ANO(mes)?'do ano':'do mês'}</span><span class="seg" id="topSeg" role="group" aria-label="Ordenar o top 5 por">
      <button data-k="views" class="${(window._topK||'views')==='views'?'on':''}" onclick="setTop('${id}','views')">Views</button><button data-k="eng" class="${window._topK==='eng'?'on':''}" onclick="setTop('${id}','eng')">Interações</button></span>
-     ${(()=>{const ano=String(r.mes).slice(0,4), ps=[...new Set(DATA.rows.filter(x=>x.conta===id&&x.status==='publicado'&&x.data.slice(0,4)===ano).map(x=>x.plat).filter(Boolean))].sort();return `<select class="segsel" aria-label="Plataforma do top 5" onchange="setTopP('${id}',this.value)"><option value="Todas">Todas as plataformas</option>${ps.map(p=>`<option value="${p}">${p}</option>`).join('')}</select>`})()}</div>
+     ${C[id].meta_plat?`<span class="segsel" style="display:inline-flex;align-items:center">Só ${C[id].meta_plat}</span>`:(()=>{const ano=String(r.mes).slice(0,4), ps=[...new Set(DATA.rows.filter(x=>x.conta===id&&x.status==='publicado'&&x.data.slice(0,4)===ano).map(x=>x.plat).filter(Boolean))].sort();return `<select class="segsel" aria-label="Plataforma do top 5" onchange="setTopP('${id}',this.value)"><option value="Todas">Todas as plataformas</option>${ps.map(p=>`<option value="${p}">${p}</option>`).join('')}</select>`})()}</div>
    <div class="chart" id="topBox">${topTabela(id,window._topK||'views')}</div>
    ${CR_MARCAS.includes(id)?crSecao(id,String(mes).slice(0,4)):''}
    <div class="lab">Médias da marca · ${lblP(mes)}</div>${mediasBox(id)}
@@ -674,20 +677,22 @@ function openD(id){
   bindTips();
 }
 function topTabela(id,chave){
-  const r=window._R[id], pl=window._topP||'Todas', base=pl==='Todas'?r.pub:r.pub.filter(x=>x.plat===pl), top=[...base].sort((a,b)=>(b[chave]||0)-(a[chave]||0)).slice(0,5);
+  const r=window._R[id], mp=C[id].meta_plat, pl=mp||window._topP||'Todas', base=pl==='Todas'?r.pub:r.pub.filter(x=>x.plat===pl), top=[...base].sort((a,b)=>(b[chave]||0)-(a[chave]||0)).slice(0,5);
   return `${top.length?`<table class="mini"><thead><tr><th>Data</th><th class="l">Conteúdo</th><th>Plataforma</th><th class="${chave==='views'?'srt':''}">Views${chave==='views'?' ↓':''}</th><th class="${chave==='eng'?'srt':''}">Interações${chave==='eng'?' ↓':''}</th><th>Taxa</th></tr></thead><tbody>${top.map(t=>`<tr><td>${t.data.slice(8)}/${t.data.slice(5,7)}</td><td class="l" style="max-width:300px;overflow:hidden;text-overflow:ellipsis">${t.link?`<a class="tl" href="${t.link}" target="_blank" rel="noopener noreferrer" title="Abrir o conteúdo"><span class="tt">${t.titulo||'(sem título)'}</span><span class="ar">↗</span></a>`:`${t.titulo||'(sem título)'} <em class="nl">sem link na base</em>`}</td><td>${t.plat}</td><td class="${chave==='views'?'srt':''}">${fmt(t.views)}</td><td class="${chave==='eng'?'srt':''}">${fmt(t.eng)}</td><td>${pc(t.views?t.eng/t.views:null,2)}</td></tr>`).join('')}</tbody></table>`:`<div class="empty">Sem conteúdos publicados${pl==='Todas'?'':' em '+pl} no período.</div>`}`;
 }
 // top 5 creators do ano (11/12/2026): Britânia, Guaraná e Banco CTT. Views totais, engajamento total e
 // taxa = engajamento ÷ views (só conteúdos com views). Ordena por views ou engajamento; filtra plataforma (e tamanho no Guaraná).
 const CR_MARCAS=['brit','gua','ctt'];
+// 11/12/2026: CTT só TikTok e ranking pelas médias por conteúdo; Guaraná mostra também as médias
+const CR_CFG={brit:{}, gua:{medias:true}, ctt:{plat:'TikTok', medias:true, porMedia:true}};
 const CR_FORA=['sem influenciador','institucional'];               // não são creators
 const crChave=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/gi,'').toLowerCase();
-function crLinhas(id,ano){ return DATA.rows.filter(x=>x.conta===id&&x.status==='publicado'&&x.data.slice(0,4)===ano&&x.creator&&!CR_FORA.includes(x.creator.trim().toLowerCase())); }
+function crLinhas(id,ano){ const p=(CR_CFG[id]||{}).plat; return DATA.rows.filter(x=>x.conta===id&&x.status==='publicado'&&x.data.slice(0,4)===ano&&(!p||x.plat===p)&&x.creator&&!CR_FORA.includes(x.creator.trim().toLowerCase())); }
 function crSecao(id,ano){
   const rs=crLinhas(id,ano), ps=[...new Set(rs.map(x=>x.plat).filter(Boolean))].sort(), ts=['P','M','G','GG'].filter(t=>rs.some(x=>x.tam===t));
-  const k=window._crK||'views';
-  return `<div class="lab labrow"><span>Top 5 creators do ano · ${ano}</span><span class="seg" id="crSeg" role="group" aria-label="Ordenar os creators por">
-     <button data-k="views" class="${k==='views'?'on':''}" onclick="setCr('${id}','${ano}','k','views')">Views</button><button data-k="eng" class="${k==='eng'?'on':''}" onclick="setCr('${id}','${ano}','k','eng')">Engajamento</button></span>
+  const k=window._crK||'views', cf=CR_CFG[id]||{}, pm=cf.porMedia?'Média de ':'';
+  return `<div class="lab labrow"><span>Top 5 creators do ano · ${ano}${cf.plat?' · só '+cf.plat:''}</span><span class="seg" id="crSeg" role="group" aria-label="Ordenar os creators por">
+     <button data-k="views" class="${k==='views'?'on':''}" onclick="setCr('${id}','${ano}','k','views')">${pm}${pm?'views':'Views'}</button><button data-k="eng" class="${k==='eng'?'on':''}" onclick="setCr('${id}','${ano}','k','eng')">${pm}${pm?'engajamento':'Engajamento'}</button></span>
      ${ps.length>1?`<select class="segsel" aria-label="Plataforma dos creators" onchange="setCr('${id}','${ano}','p',this.value)"><option value="Todas">Todas as plataformas</option>${ps.map(p=>`<option value="${p}">${p}</option>`).join('')}</select>`:''}
      ${ts.length?`<select class="segsel" aria-label="Tamanho do influenciador" onchange="setCr('${id}','${ano}','t',this.value)"><option value="Todos">Todos os tamanhos</option>${ts.map(t=>`<option value="${t}">Tamanho ${t}</option>`).join('')}</select>`:''}</div>
    <div class="chart" id="crBox">${topCreators(id,ano)}</div>`;
@@ -702,11 +707,14 @@ function topCreators(id,ano){
   const rs=crLinhas(id,ano).filter(x=>(pl==='Todas'||x.plat===pl)&&(tm==='Todos'||x.tam===tm)), g={};
   rs.forEach(x=>{const c=crChave(x.creator);(g[c]=g[c]||[]).push(x)});
   const nomeDe=l=>{const n={};l.forEach(x=>n[x.creator]=(n[x.creator]||0)+1);return Object.entries(n).sort((a,b)=>b[1]-a[1])[0][0]};
-  const top=Object.values(g).map(l=>({nome:nomeDe(l),n:l.length,v:sum(l,'views'),e:sum(l,'eng'),tx:txDe(l),
-    ps:[...new Set(l.map(x=>x.plat))].join(' · ')})).sort((a,b)=>(k==='eng'?b.e-a.e:b.v-a.v)).slice(0,5);
+  const cf=CR_CFG[id]||{};
+  // média de views: só conteúdos com views (carrossel/imagem não têm); média de engajamento: todos os conteúdos
+  const top=Object.values(g).map(l=>{const cv=comV(l);return {nome:nomeDe(l),n:l.length,v:sum(l,'views'),e:sum(l,'eng'),tx:txDe(l),
+    mv:cv.length?sum(cv,'views')/cv.length:null, me:l.length?sum(l,'eng')/l.length:null, ps:[...new Set(l.map(x=>x.plat))].join(' · ')}})
+    .sort((a,b)=>cf.porMedia?(k==='eng'?(b.me||0)-(a.me||0):(b.mv||0)-(a.mv||0)):(k==='eng'?b.e-a.e:b.v-a.v)).slice(0,5);
   const filtro=[pl!=='Todas'?pl:'',tm!=='Todos'?'tamanho '+tm:''].filter(Boolean).join(' · ');
   if(!top.length) return `<div class="empty">Sem creators com conteúdo publicado em ${ano}${filtro?' ('+filtro+')':''}.</div>`;
-  return `<table class="mini"><thead><tr><th>#</th><th class="l">Creator</th><th>Conteúdos</th><th class="${k==='views'?'srt':''}">Views<br>totais${k==='views'?' ↓':''}</th><th class="${k==='eng'?'srt':''}">Engajamento<br>total${k==='eng'?' ↓':''}</th><th>Taxa de<br>engajamento</th></tr></thead><tbody>${top.map((c,i)=>`<tr><td>${i+1}</td><td class="l" style="white-space:normal;max-width:280px">${c.nome}${pl==='Todas'&&c.ps.includes(' · ')?`<small style="display:block;white-space:normal;color:var(--ink3)">${c.ps}</small>`:''}</td><td>${c.n}</td><td>${fmt(c.v)}</td><td>${fmt(c.e)}</td><td>${pc(c.tx,2)}</td></tr>`).join('')}</tbody></table><div class="kv sm" style="justify-content:flex-start;margin-top:6px">Soma dos conteúdos publicados em ${ano} por creator${filtro?' · '+filtro:''}, até o corte (${dtBR(C[id].corte)}). Taxa = engajamento ÷ views (só conteúdos com views).</div>`;
+  return `<table class="mini crt"><thead><tr><th>#</th><th class="l">Creator</th><th>Conteúdos</th>${cf.porMedia?'':`<th class="${k==='views'?'srt':''}">Views<br>totais${k==='views'?' ↓':''}</th><th class="${k==='eng'?'srt':''}">Engajamento<br>total${k==='eng'?' ↓':''}</th>`}${cf.medias?`<th class="${cf.porMedia&&k==='views'?'srt':''}">Média de<br>views${cf.porMedia&&k==='views'?' ↓':''}</th><th class="${cf.porMedia&&k==='eng'?'srt':''}">Média de<br>engajamento${cf.porMedia&&k==='eng'?' ↓':''}</th>`:''}<th>Taxa de<br>engajamento</th></tr></thead><tbody>${top.map((c,i)=>`<tr><td>${i+1}</td><td class="l" style="white-space:normal;min-width:130px;max-width:260px">${c.nome}${pl==='Todas'&&c.ps.includes(' · ')?(c.ps.split(' · ').length>3?`<small style="display:block;color:var(--ink3)" title="${c.ps}">${c.ps.split(' · ').length} redes</small>`:`<small style="display:block;white-space:normal;color:var(--ink3)">${c.ps}</small>`):''}</td><td>${c.n}</td>${cf.porMedia?'':`<td>${fmt(c.v)}</td><td>${fmt(c.e)}</td>`}${cf.medias?`<td>${fmt(c.mv)}</td><td>${fmt(c.me)}</td>`:''}<td>${pc(c.tx,2)}</td></tr>`).join('')}</tbody></table><div class="kv sm" style="justify-content:flex-start;margin-top:6px">${cf.porMedia?'Ranking pela média por conteúdo':'Soma'} dos conteúdos publicados em ${ano}${cf.plat?' no '+cf.plat:''} por creator${filtro?' · '+filtro:''}, até o corte (${dtBR(C[id].corte)}).${cf.medias?' Média de views = views ÷ conteúdos com views; média de engajamento = engajamento ÷ conteúdos.':''} Taxa = engajamento ÷ views (só conteúdos com views).</div>`;
 }
 function setTopP(id,pl){window._topP=pl;document.getElementById('topBox').innerHTML=topTabela(id,window._topK||'views');}
 function setTop(id,chave){window._topK=chave;document.getElementById('topBox').innerHTML=topTabela(id,chave);
