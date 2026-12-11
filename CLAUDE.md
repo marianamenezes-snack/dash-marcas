@@ -136,7 +136,7 @@ Ordem de exibição = **alfabética pelo nome** (pedido da usuária, 11/12/2026,
 | BIC | Mensais por plataforma (Todas/YouTube/Instagram/TikTok) × (views totais, orgânicas, pagas) × mai–dez/26 | mai–dez/26 | Aba `META` |
 | Banco CTT | Mensais de superação: 1.227.400 views · 3.760 eng. · 296 seguidores · taxa 0,3% (jan/26–jan/27). Período (superação): 13,5M views · 41.300 eng. · 3.200 seg., com "meta base" ao lado | 01/01/26 → 31/01/27 | Mensais no CONFIG. Período: aba `Meta Banco CTT` (Meta Projeto / **Atingido do time**) |
 | Via Outlet | Sem meta | — | — |
-| Britânia | 6 KPIs: view total 37,2M · eng. total 272,2 mil · inscritos 14,2 mil · view VOD 5,1M · view orgânico 370 mil · eng. orgânico 12,2 mil | 01/01/26 → 31/01/27 | Aba `Metas | Britânia` (**Atingido do time**) |
+| Britânia | 6 KPIs: view total 37,2M · eng. total 272,2 mil · inscritos 14,2 mil · view VOD 5,1M · view orgânico 370 mil · eng. orgânico 12,2 mil | 01/01/26 → 31/12/26 (corrigido em 11/12/2026 a pedido da usuária, igual à aba: "janeiro a dezembro/26, 12 meses"; antes ia até 31/01/27) | Aba `Metas | Britânia` (**Atingido do time**) |
 | Estácio | Só orgânicas: 165.840 views · 4.992 interações | 01/05/26 → 30/04/27 | Aba `Meta | Estácio` (**Atingido do time**) |
 | Guaraná | Metas por campanha, fora da base → "sem meta" | — | — |
 
@@ -156,7 +156,7 @@ export const CONFIG = {
           invest_mes: 1080, nova_desde: '2026-11',
           meses: ['2026-09', … ,'2027-03'] },
   shark: { ini: '2026-09-01', fim: '2026-11-30', meta_padrao: 55e6, formato_linear: 'Shark Tank Linear' },
-  brit_periodo: { ini: '2026-01-01', fim: '2027-01-31' },
+  brit_periodo: { ini: '2026-01-01', fim: '2026-12-31' },
   est_periodo:  { ini: '2026-05-01', fim: '2027-04-30' },
   alerta_base_parada_dias: 20,
   alerta_sem_link_desde: '2026-10-01',
