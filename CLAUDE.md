@@ -116,7 +116,7 @@ URL de cada base: `https://docs.google.com/spreadsheets/d/<ID>/edit` (com `?gid=
 | shark | Shark Tank | BR · YouTube | `1dcnS3eHOe0hCrxhKGPEYmVFBg-GiSAMBOGghDsLtIwI` | 1625119055 | BRL |
 | fula | Fula | PT · TikTok | `18fH-pT0kDatX2kOcnLEGkxx6g_7O67loIY41zZ0sn50` | — | EUR |
 | os | Oliveira da Serra | PT · TikTok | `1xWqKhfmzqC505du4j-wH2RNVW-rHsfZ20Qxy71sBmI4` | 13705809 | EUR |
-| bic | BIC · PodBrilhar | BR · YouTube, Instagram, TikTok | `16JNgEYbDBhEIHHhMSeTjEsHPuiL_3qxlntKUgPppig8` | 408885447 | BRL |
+| bic | BIC · PodBrilhar | BR · YouTube, Instagram, TikTok | `1BNDuOIV2T22SKkSO1-k1FVbB5dyHuwrlFuArBDjFR1Q` (base nova desde 11/12/2026; a antiga `16JNgEYbDBhEIHHhMSeTjEsHPuiL_3qxlntKUgPppig8` não é mais usada) | 408885447 | BRL |
 | ctt | Banco CTT | PT · TikTok | `1IOXf45Tud2UE3_nGnAjEmRI-tvqlMSPghhvZ9kOFhNI` | — | EUR |
 | freeport | Via Outlet (antes Freeport; id interno continua freeport) | PT · Instagram | `14Y858LqfAxYwK570r_nvUVqb6K_EA4LNilwLx-TtEe8` | — | EUR |
 | brit | Britânia | BR · YouTube | `1q-6nW81ja03hhOT-gtSJi7_YIYZZRYoEzP1ffl8gXVs` | — | BRL |
@@ -352,3 +352,4 @@ Aprendizados: nenhum scraper lista os posts próprios do @guarana no TikTok (o t
 5. Shark Tank: linhas 24, 144, 145, 274 e 275 estão "Publicado" mas o YouTube não devolve esses vídeos. Revisar com o time. Confirmar se a meta de impressões continua só para "Shark Tank Linear".
 6. BIC: 4 stories publicados desde out/26 sem link na base.
 7. Metas novas do Guaraná (Guaraná Fibras, Carnaval, Copa feminina) quando existirem.
+8. BIC: a base mudou para a planilha nova em 11/12/2026. O script do YouTube (`BIC_youtube_v10`) estava instalado na planilha **antiga** (que tem a aba `_log_youtube`); a nova não tem essa aba. Confirmar se a automação foi instalada na planilha nova.
