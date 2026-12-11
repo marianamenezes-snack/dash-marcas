@@ -191,6 +191,8 @@ export const CONFIG = {
 
 **Plataformas:** a grafia é unificada na leitura ("Youtube" → "YouTube" etc.). O filtro do Top 5 lista todas as redes que a marca teve no ano; se a rede não tem post no período, aparece "Sem conteúdos publicados em <rede> no período".
 
+**BIC — Stories Orgânicos do Instagram:** só têm views; o time não tem acesso ao engajamento dos stories. Views com 0 interações nesse formato é **normal** e não é erro (decisão da usuária, 11/12/2026). Não apontar como problema de qualidade.
+
 **Moedas** nunca são somadas entre si (R$ e €).
 
 **BIC — views de mídia:** coluna "Views Mídia"; se vazia, views totais − views orgânicas. (O Python original não lia isso e o card mostrava 0; foi corrigido.)
@@ -355,3 +357,4 @@ Aprendizados: nenhum scraper lista os posts próprios do @guarana no TikTok (o t
 6. BIC: 4 stories publicados desde out/26 sem link na base.
 7. Metas novas do Guaraná (Guaraná Fibras, Carnaval, Copa feminina) quando existirem.
 8. BIC: a base mudou para a planilha nova em 11/12/2026. O script do YouTube (`BIC_youtube_v10`) estava instalado na planilha **antiga** (que tem a aba `_log_youtube`); a nova não tem essa aba. Confirmar se a automação foi instalada na planilha nova.
+9. Revisão de 11/12/2026 (o time vai olhar na planilha): BIC com 7 Shorts do YouTube com views e sem engajamento (jul–nov/26) e 3 vídeos com link repetido; Guaraná com 14 posts do Instagram de julho com interações muito maiores que as views, 1 post repetido e 6 posts com views e sem engajamento.
