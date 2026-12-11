@@ -276,6 +276,7 @@ Base: `referencia/painel_artefato_atual.html` (funções de render), com a ident
 - **Sempre abre no topo.** Fecha com Esc, botão ou clique fora.
 - Barras de meta **enchem com animação** (~0,7 s, uma depois da outra); respeita "reduzir movimento".
 - Ordem: 1) Atualização (último publicado, última alteração no Drive, data da meta, nota e, por último, "Base de dados · **Ver base ↗**"); 2) Metas do mês (caixas: realizado, meta, esperado até o corte, ritmo, precisa por dia, comparação com mês anterior; CTT tem caixa de taxa de engajamento); 3) Metas do período (acumulado, projeção no fim, meta base); 4) Por plataforma (BIC); 5) Histórico mensal (barras + linha da meta; mês parcial mais claro); 6) Conteúdo (views por editoria/formato/campanha e por plataforma); 7) **Top 5** com seletor Views/Interações e filtro de plataforma; todo título com link ↗, sem link → etiqueta "sem link na base"; 8) **Médias da marca** (4 destaques + tabela por plataforma); 9) Qualidade da base.
+- **Britânia:** depois do Top 5 conteúdos, seção **"Top 5 creators do ano"** (11/12/2026): soma por creator (coluna Creator) dos conteúdos publicados no ano do período escolhido, até o corte; ordenado por views totais (col. R), com engajamento total (col. S), taxa = engajamento ÷ views (só conteúdos com views) e nº de conteúdos.
 - A seção "Calendário do mês ainda sem resultado" foi **removida** a pedido do usuário. Não recriar.
 
 **Tabela "Pacing por conta"**: mesma regra (meta do mês quando existe; "período no detalhe").
