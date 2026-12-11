@@ -124,6 +124,8 @@ test('Guaraná: aba BASE exata, só 2026, sem meta (alerta alto)', async () => {
   assert.equal(img.status, 'publicado');
   assert.equal(img.views, 0);
   assert.equal(img.eng, 500);
+  // tamanho do influenciador (filtro do top 5 creators)
+  assert.equal(rs.find(r => r.plat === 'TikTok').tam, 'G');
   assert.equal(conta(J, 'gua').tipo_meta, 'nenhuma');
   assert.ok(J.issues.some(i => i.conta === 'gua' && i.nivel === 'alto'));
 });
