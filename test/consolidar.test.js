@@ -157,12 +157,24 @@ test('base sem acesso vira falha e não derruba as outras', async () => {
   assert.ok(!J.rows.some(r => r.conta === 'bic'));
 });
 
+test('Oliveira da Serra: aceita as abas novas "DADOS" e "META" (corte pelo último publicado)', async () => {
+  const P = planilhasFalsas(); const O = P[id('os')];
+  O['DADOS'] = O['dados | atualizado dia 2311']; delete O['dados | atualizado dia 2311'];
+  O['META'] = O['meta | atualizado dia 20/11']; delete O['meta | atualizado dia 20/11'];
+  const J = await consolidarTudo({ fonte: fonteFalsa(P), hoje: HOJE });
+  assert.equal(J.falhas.length, 0);
+  const c = conta(J, 'os');
+  assert.equal(c.corte, '2026-11-02');
+  assert.match(c.fonte, /aba DADOS/);
+  assert.match(c.nota, /último conteúdo publicado/);
+});
+
 test('aba de dados não encontrada vira falha com o motivo', async () => {
   const P = planilhasFalsas(); const G = P[id('fula')];
   G['dados antigos'] = G['dados | atualizado dia 16/11']; delete G['dados | atualizado dia 16/11'];
   const J = await consolidarTudo({ fonte: fonteFalsa(P), hoje: HOJE });
   assert.equal(J.falhas.length, 1);
-  assert.match(J.falhas[0].texto, /Não achei a aba de dados \(dados \|/);
+  assert.match(J.falhas[0].texto, /Não achei a aba de dados \(DADOS ou dados \|/);
 });
 
 test('coluna obrigatória faltando vira falha; coluna opcional faltando não', async () => {
